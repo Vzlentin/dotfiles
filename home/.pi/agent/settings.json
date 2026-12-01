@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.6.0",
+  "lastChangelogVersion": "1.7.0",
   "theme": "system",
   "externalEditor": "nvim",
   "defaultProvider": "claude-pool",
@@ -8,6 +8,7 @@
   "subagentModel": "claude-pool/claude-opus-5-5",
   "subagentThinkingLevel": "medium",
   "followUpMode": "all",
+  "harnessTailscale": true,
   "packages": [
     "npm:@ogulcancelik/pi-session-recall",
     "git:github.com/Vzlentin/pi-black",
