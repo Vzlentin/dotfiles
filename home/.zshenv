@@ -31,6 +31,7 @@ export PI_CACHE_RETENTION=long
 typeset -U path PATH
 user_path=(
     "$HOME/.local/bin"
+    "$XDG_DATA_HOME/vite-plus/bin"
 )
 path=($user_path $path)
 # Pi's npm folder has the workflows and harness commands. It goes last because it also has an older pi.

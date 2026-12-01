@@ -279,6 +279,12 @@ if [ "$uv_missing" -eq 1 ]; then
     UV_INSTALL_DIR="$HOME/.local/bin" UV_NO_MODIFY_PATH=1 sh "$TEMP_DIR/install-uv.sh"
 fi
 
+# The global vp runs the vite-plus version of the project it is in. ~/.zshenv puts it on PATH.
+if [ ! -x "${XDG_DATA_HOME:-$HOME/.local/share}/vite-plus/bin/vp" ]; then
+    printf '\n==> Installing Vite+\n'
+    curl -fsSL https://vite.plus | VP_ENV_FORBIDDEN=1 VP_SELF_SETUP_NO_MODIFY_PATH=1 bash
+fi
+
 if ! command -v ruff >/dev/null 2>&1; then
     printf '\n==> Installing Ruff\n'
     UV_TOOL_BIN_DIR="$HOME/.local/bin" uv tool install ruff
