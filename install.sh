@@ -160,6 +160,10 @@ sync_skills() {
 if [ "${1:-}" != --minimal ]; then
     printf '\n==> Syncing skills from public repositories\n'
     sync_skills
+    if command -v cargo >/dev/null 2>&1; then
+        printf '\n==> Installing orda from the main of GitHub\n'
+        cargo install --git https://github.com/Vzlentin/orda --branch main --locked orda
+    fi
     if [ "$(uname -s)" = Darwin ]; then
         if [ -d /Applications/Dia.app ] && [ ! -e "$HOME/Applications/Dia (JS).app" ]; then
             node "$HOME/.agents/skills/dia/dia.mjs" launcher
