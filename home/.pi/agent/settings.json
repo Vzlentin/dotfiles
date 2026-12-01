@@ -42,7 +42,7 @@
         "reserveTokens": 64000
       },
       "claude-pool/claude-fable-5-2": {
-        "reserveTokens": 700000
+        "reserveTokens": 500000
       }
     }
   },
