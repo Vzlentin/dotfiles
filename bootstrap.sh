@@ -280,9 +280,17 @@ if [ "$uv_missing" -eq 1 ]; then
 fi
 
 # The global vp runs the vite-plus version of the project it is in. ~/.zshenv puts it on PATH.
+# With VP_ENV_FORBIDDEN, Vite+ installs its dependencies with the system pnpm.
 if [ ! -x "${XDG_DATA_HOME:-$HOME/.local/share}/vite-plus/bin/vp" ]; then
+    if ! command -v pnpm >/dev/null 2>&1; then
+        printf '\n==> Installing pnpm\n'
+        npm install -g pnpm
+    fi
     printf '\n==> Installing Vite+\n'
-    curl -fsSL https://vite.plus | VP_ENV_FORBIDDEN=1 VP_SELF_SETUP_NO_MODIFY_PATH=1 bash
+    # The installer reads only NPM_CONFIG_REGISTRY, not the npm config, such as a
+    # corporate registry that replaces a blocked registry.npmjs.org.
+    curl -fsSL https://vite.plus | NPM_CONFIG_REGISTRY="$(npm config get registry)" \
+        VP_ENV_FORBIDDEN=1 VP_SELF_SETUP_NO_MODIFY_PATH=1 bash
 fi
 
 if ! command -v ruff >/dev/null 2>&1; then
