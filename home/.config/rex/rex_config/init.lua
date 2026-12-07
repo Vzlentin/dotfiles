@@ -1,0 +1,5 @@
+-- Custom actions and modes load before keymaps, which binds them by name.
+require("rex_config.close_pane_or_tab")
+require("rex_config.resize_mode")
+require("rex_config.keymaps")
+require("rex_config.smart_splits")

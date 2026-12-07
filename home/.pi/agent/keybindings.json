@@ -1,0 +1,7 @@
+{
+  "tui.altScreen.searchPrevious": "shift+enter",
+  "tui.altScreen.previousPrompt": "ctrl+j",
+  "tui.altScreen.nextPrompt": "ctrl+k",
+  "app.session.rename": "ctrl+e",
+  "app.message.followUp": "alt+enter"
+}

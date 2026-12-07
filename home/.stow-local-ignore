@@ -1,0 +1,12 @@
+^/\.stow-local-ignore$
+node_modules
+__pycache__
+\.py[cod]$
+\.DS_Store$
+\.ruff_cache
+^/\.agents/skills/gcp(/|$)
+^/\.pi/agent/auth\.json$
+^/\.config/fish/conf\.d/local\.fish$
+^/\.config/fish/fish_variables$
+\.pem$
+\.sw[op]$

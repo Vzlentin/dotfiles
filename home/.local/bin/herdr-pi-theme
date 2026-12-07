@@ -1,0 +1,434 @@
+#!/usr/bin/env node
+// Sync Ghostty's theme(s) into Herdr (using Pi's `system` color generator) and Rex (on macOS).
+//
+// Ghostty is the single source of truth (`theme = Name` or `theme = light:A,dark:B`).
+// - Herdr: Pi builds its `system` theme from the terminal's colors; Herdr's `terminal` theme only
+//   uses ANSI names. This script runs Pi's own generator on Ghostty's light and dark themes, writes
+//   `[theme.custom.light]` and `[theme.custom.dark]` (or `[theme.custom]`) between the markers in
+//   Herdr's config.toml, and reloads Herdr when running.
+// - Rex (macOS): mirrors the same Ghostty light/dark palette into `com.superlogical.rex` custom
+//   themes and points `Workspace.lightThemeID` / `Workspace.darkThemeID` at them.
+//
+// Run this script again after you change a Ghostty theme.
+
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { existsSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { dirname, isAbsolute, join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const BEGIN = "# BEGIN herdr-pi-theme";
+const END = "# END herdr-pi-theme";
+
+// Herdr palette slot -> Pi system theme token. An empty Pi token means the terminal's own color.
+const HERDR_FROM_PI = {
+    accent: "accent",
+    panel_bg: "toolPendingBg",
+    sidebar_bg: "toolPendingBg",
+    active_row_bg: "selectedBg",
+    selection_bg: "selectedBg",
+    surface0: "toolPendingBg",
+    surface1: "scrollbarTrack",
+    surface_dim: "borderMuted",
+    overlay0: "dim",
+    overlay1: "muted",
+    text: "text",
+    subtext0: "muted",
+    mauve: "accent",
+    green: "success",
+    yellow: "warning",
+    red: "error",
+    blue: "border",
+    teal: "syntaxVariable",
+    peach: "syntaxString",
+};
+
+const configHome = process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config");
+const ghosttyBin = findGhosttyBinary();
+const ghosttyThemes = resolveGhosttyThemes(ghosttyBin, configHome);
+
+if (process.platform === "darwin") {
+    syncRex(ghosttyThemes);
+}
+await syncHerdr(configHome, ghosttyThemes);
+
+async function loadPiSystemTheme() {
+    const piDir = process.env.PI_INSTALL_DIR ?? join(homedir(), ".pi/agent/install");
+    const currentVersionPath = join(piDir, "current-version");
+    if (!existsSync(currentVersionPath)) {
+        return undefined;
+    }
+    const piVersion = readFileSync(currentVersionPath, "utf8").trim();
+    const systemThemePath = join(
+        piDir,
+        "releases",
+        piVersion,
+        "node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/theme/system-theme.js",
+    );
+    if (!existsSync(systemThemePath)) {
+        throw new Error(
+            `Pi ${piVersion} system-theme module not found at ${systemThemePath}; Pi's internal path may have changed`,
+        );
+    }
+    const mod = await import(pathToFileURL(systemThemePath).href);
+    if (typeof mod.generateSystemThemeColors !== "function") {
+        throw new Error(
+            `Pi ${piVersion} module at ${systemThemePath} does not export generateSystemThemeColors`,
+        );
+    }
+    return { piVersion, generateSystemThemeColors: mod.generateSystemThemeColors };
+}
+
+async function syncHerdr(configHome, themes) {
+    const herdrConfigLink = join(configHome, "herdr/config.toml");
+    if (!existsSync(herdrConfigLink)) return;
+
+    const pi = await loadPiSystemTheme();
+    if (!pi) {
+        console.error("Skipping Herdr theme sync: Pi is not installed.");
+        return;
+    }
+    const { piVersion, generateSystemThemeColors } = pi;
+    const herdrConfigPath = realpathSync(herdrConfigLink);
+
+    const blocks = [];
+    if (themes.light && themes.dark) {
+        const lightTheme = generateSystemThemeColors(themes.light);
+        const darkTheme = generateSystemThemeColors(themes.dark);
+        blocks.push(
+            BEGIN,
+            `# Generated from Pi ${piVersion} \`system\` colors for Ghostty \`light:${themes.light.name},dark:${themes.dark.name}\`. Run herdr-pi-theme to update.`,
+            ...formatHerdrSection("[theme.custom.light]", lightTheme, piVersion),
+            "",
+            ...formatHerdrSection("[theme.custom.dark]", darkTheme, piVersion),
+            END,
+        );
+    } else {
+        const single = themes.single ?? themes.dark ?? themes.light;
+        const generated = generateSystemThemeColors(single);
+        blocks.push(
+            BEGIN,
+            `# Generated from Pi ${piVersion} \`system\` colors for Ghostty \`${single.name}\`. Run herdr-pi-theme to update.`,
+            ...formatHerdrSection("[theme.custom]", generated, piVersion),
+            END,
+        );
+    }
+
+    const config = readFileSync(herdrConfigPath, "utf8");
+    const start = config.indexOf(BEGIN);
+    const end = config.indexOf(END);
+    if (start < 0 || end < start) {
+        throw new Error(`${herdrConfigPath} needs a "${BEGIN}" ... "${END}" block after [theme]`);
+    }
+    const updated = config.slice(0, start) + blocks.join("\n") + config.slice(end + END.length);
+    if (updated !== config) {
+        const tmpPath = join(dirname(herdrConfigPath), `.config.toml.${process.pid}.${randomUUID()}.tmp`);
+        try {
+            writeFileSync(tmpPath, updated);
+            renameSync(tmpPath, herdrConfigPath);
+        } catch (error) {
+            try {
+                unlinkSync(tmpPath);
+            } catch {
+                // Ignore cleanup failure when reporting the original write error.
+            }
+            throw error;
+        }
+    }
+
+    try {
+        execFileSync("herdr", ["server", "reload-config"], { stdio: "pipe" });
+    } catch (error) {
+        const text = `${error.stdout ?? ""}${error.stderr ?? ""}`;
+        if (!text.includes("server_not_running") && error.code !== "ENOENT") {
+            throw error;
+        }
+    }
+
+    if (themes.light && themes.dark) {
+        console.log(`Herdr uses Pi system colors for Ghostty light:${themes.light.name}, dark:${themes.dark.name}.`);
+    } else {
+        const single = themes.single ?? themes.dark ?? themes.light;
+        console.log(`Herdr uses Pi system colors for Ghostty ${single.name}.`);
+    }
+}
+
+function formatHerdrSection(header, theme, piVersion) {
+    return [
+        header,
+        ...Object.entries(HERDR_FROM_PI).map(([slot, token]) => {
+            const color = theme.colors[token];
+            if (color === undefined) throw new Error(`Pi ${piVersion} has no "${token}" token`);
+            return `${slot} = "${color || "reset"}"`;
+        }),
+    ];
+}
+
+function readRexCustomThemes() {
+    let plistXml;
+    try {
+        plistXml = execFileSync("defaults", ["export", "com.superlogical.rex", "-"], {
+            stdio: ["ignore", "pipe", "pipe"],
+        });
+    } catch (error) {
+        const stderr = `${error.stderr ?? ""}`.trim();
+        throw new Error(`Failed to export com.superlogical.rex defaults: ${stderr || error.message}`);
+    }
+
+    let base64;
+    try {
+        base64 = execFileSync("plutil", ["-extract", "Workspace\\.customThemes", "raw", "-o", "-", "-"], {
+            input: plistXml,
+            encoding: "utf8",
+            stdio: ["pipe", "pipe", "pipe"],
+        }).trim();
+    } catch (error) {
+        const stderr = `${error.stderr ?? ""}`.trim();
+        const keyAbsent =
+            error.status === 1 &&
+            stderr.includes("No value at that key path") &&
+            !plistXml.toString("utf8").includes("<key>Workspace.customThemes</key>");
+        if (keyAbsent) {
+            return [];
+        }
+        throw new Error(`Failed to extract Workspace.customThemes from com.superlogical.rex: ${stderr || error.message}`);
+    }
+
+    if (base64.length === 0) {
+        return [];
+    }
+
+    let parsed;
+    try {
+        parsed = JSON.parse(Buffer.from(base64, "base64").toString("utf8"));
+    } catch (error) {
+        throw new Error(`Failed to parse Workspace.customThemes JSON from com.superlogical.rex: ${error.message}`);
+    }
+    if (!Array.isArray(parsed)) {
+        throw new Error("Expected Workspace.customThemes in com.superlogical.rex to be a JSON array");
+    }
+    return parsed;
+}
+
+function syncRex(themes) {
+    const plistPath = join(homedir(), "Library/Preferences/com.superlogical.rex.plist");
+    if (!existsSync(plistPath)) return;
+
+    const customThemes = readRexCustomThemes();
+
+    const targets = [];
+    if (themes.light) targets.push(["light", themes.light]);
+    if (themes.dark) targets.push(["dark", themes.dark]);
+    if (!targets.length && themes.single) {
+        const appearance = isLightColor(themes.single.background) ? "light" : "dark";
+        targets.push([appearance, themes.single]);
+    }
+
+    const updatedIds = {};
+    for (const [appearance, theme] of targets) {
+        const displayName = formatThemeTitle(theme.name);
+        const existingIndex = customThemes.findIndex(
+            (entry) =>
+                entry.appearance === appearance &&
+                (entry.source?.ghosttyMigration?.themeName === theme.name ||
+                    entry.name === displayName),
+        );
+        const existing = existingIndex >= 0 ? customThemes[existingIndex] : undefined;
+        const id = existing?.id ?? `custom-${randomUUID().toUpperCase()}`;
+        const entry = {
+            id,
+            name: displayName,
+            appearance,
+            createdAt: existing?.createdAt ?? Date.now() / 1000 - 978307200,
+            source: { ghosttyMigration: { themeName: theme.name } },
+            palette: toRexPalette(theme),
+        };
+        if (existingIndex >= 0) customThemes[existingIndex] = entry;
+        else customThemes.push(entry);
+        updatedIds[appearance] = id;
+    }
+
+    const jsonHex = Buffer.from(JSON.stringify(customThemes), "utf8").toString("hex");
+    execFileSync("defaults", ["write", "com.superlogical.rex", "Workspace.customThemes", "-data", jsonHex]);
+    if (updatedIds.light) {
+        execFileSync("defaults", ["write", "com.superlogical.rex", "Workspace.lightThemeID", "-string", updatedIds.light]);
+    }
+    if (updatedIds.dark) {
+        execFileSync("defaults", ["write", "com.superlogical.rex", "Workspace.darkThemeID", "-string", updatedIds.dark]);
+    }
+    const summary = targets.map(([app, t]) => `${app}:${formatThemeTitle(t.name)}`).join(", ");
+    console.log(`Rex custom themes synced (${summary}).`);
+}
+
+function toRexPalette(theme) {
+    const paletteBase = {};
+    for (let i = 16; i < 256; i++) {
+        if (theme.palette256[i]) paletteBase[String(i)] = toRexColor(theme.palette256[i]);
+    }
+    return {
+        background: toRexColor(theme.background),
+        foreground: toRexColor(theme.foreground),
+        cursor: toRexColor(theme.cursor),
+        cursorText: toRexColor(theme.cursorText),
+        selectionBackground: toRexColor(theme.selectionBackground),
+        selectionForeground: toRexColor(theme.selectionForeground),
+        ansi: theme.palette.map(toRexColor),
+        paletteBase,
+        paletteGenerate: false,
+        paletteHarmonious: false,
+        paletteOverrides: {},
+    };
+}
+
+function toRexColor({ r, g, b }) {
+    return {
+        red: r / 255,
+        green: g / 255,
+        blue: b / 255,
+        alpha: 1,
+        colorSpace: "srgb",
+    };
+}
+
+function formatThemeTitle(name) {
+    if (/[A-Z ]/.test(name)) return name;
+    return name
+        .split(/[-_]+/)
+        .filter(Boolean)
+        .map((part) => part[0].toUpperCase() + part.slice(1))
+        .join(" ");
+}
+
+function isLightColor({ r, g, b }) {
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 >= 0.5;
+}
+
+function findGhosttyBinary() {
+    for (const candidate of ["ghostty", "/Applications/Ghostty.app/Contents/MacOS/ghostty"]) {
+        try {
+            execFileSync(candidate, ["--version"], { stdio: "ignore" });
+            return candidate;
+        } catch {
+            // Try next candidate.
+        }
+    }
+    throw new Error("Could not find ghostty binary on PATH or in /Applications/Ghostty.app");
+}
+
+function resolveGhosttyThemes(ghosttyBin, configHome) {
+    const defaults = parseGhosttyLines(
+        execFileSync(ghosttyBin, ["+show-config", "--default"], { encoding: "utf8" }),
+    );
+    const configPath = join(configHome, "ghostty/config");
+    const topLevel = existsSync(configPath)
+        ? parseGhosttyLines(readFileSync(realpathSync(configPath), "utf8"))
+        : {};
+    const themeSpec = topLevel.theme;
+
+    const pair = parseLightDarkTheme(themeSpec);
+    if (pair) {
+        return {
+            light: buildGhosttyTheme(pair.light, defaults, topLevel, ghosttyBin, configHome),
+            dark: buildGhosttyTheme(pair.dark, defaults, topLevel, ghosttyBin, configHome),
+        };
+    }
+
+    if (themeSpec) {
+        return { single: buildGhosttyTheme(themeSpec, defaults, topLevel, ghosttyBin, configHome) };
+    }
+
+    // No explicit theme line: use Ghostty's resolved active config.
+    const active = {
+        ...defaults,
+        ...parseGhosttyLines(execFileSync(ghosttyBin, ["+show-config"], { encoding: "utf8" })),
+    };
+    return { single: toThemeObject(active.theme || "default", active) };
+}
+
+function parseLightDarkTheme(spec) {
+    if (!spec) return undefined;
+    const parts = spec.split(",").map((part) => part.trim());
+    if (parts.length !== 2) return undefined;
+    const result = {};
+    for (const part of parts) {
+        const match = part.match(/^(light|dark)\s*:\s*(.+)$/);
+        if (!match) return undefined;
+        result[match[1]] = match[2].trim();
+    }
+    return result.light && result.dark ? result : undefined;
+}
+
+function buildGhosttyTheme(name, defaults, topLevel, ghosttyBin, configHome) {
+    const themePath = findGhosttyThemeFile(name, ghosttyBin, configHome);
+    const themeValues = parseGhosttyLines(readFileSync(themePath, "utf8"));
+    const merged = { ...defaults, ...themeValues, ...topLevel };
+    return toThemeObject(name, merged);
+}
+
+function findGhosttyThemeFile(name, ghosttyBin, configHome) {
+    if (isAbsolute(name)) {
+        if (existsSync(name)) return name;
+        throw new Error(`Ghostty theme file not found: ${name}`);
+    }
+    const candidates = [
+        join(configHome, "ghostty/themes", name),
+        "/Applications/Ghostty.app/Contents/Resources/ghostty/themes/" + name,
+        join(dirname(ghosttyBin), "../Resources/ghostty/themes", name),
+        join(dirname(ghosttyBin), "../share/ghostty/themes", name),
+        "/usr/share/ghostty/themes/" + name,
+        "/usr/local/share/ghostty/themes/" + name,
+    ];
+    for (const candidate of candidates) {
+        if (existsSync(candidate)) return candidate;
+    }
+    throw new Error(`Ghostty theme "${name}" not found in ${join(configHome, "ghostty/themes")} or bundled themes`);
+}
+
+function toThemeObject(name, values) {
+    const palette256 = Array.from({ length: 256 }, (_, index) => {
+        const hex = values[`palette ${index}`];
+        return hex ? rgb(hex) : undefined;
+    });
+    const palette = palette256.slice(0, 16);
+    if (palette.some((color) => color === undefined)) {
+        throw new Error(`Ghostty theme "${name}" is missing one or more ANSI 0-15 palette entries`);
+    }
+    const background = rgb(values.background);
+    const foreground = rgb(values.foreground);
+    return {
+        name,
+        background,
+        foreground,
+        cursor: values["cursor-color"] ? rgb(values["cursor-color"]) : foreground,
+        cursorText: values["cursor-text"] ? rgb(values["cursor-text"]) : background,
+        selectionBackground: values["selection-background"] ? rgb(values["selection-background"]) : foreground,
+        selectionForeground: values["selection-foreground"] ? rgb(values["selection-foreground"]) : background,
+        palette,
+        palette256,
+    };
+}
+
+function parseGhosttyLines(output) {
+    const values = {};
+    for (const rawLine of output.split("\n")) {
+        const line = rawLine.trim();
+        if (!line || line.startsWith("#")) continue;
+        const match = line.match(/^([a-z-]+)\s*=\s*(.*)$/);
+        if (!match) continue;
+        const [, key, value] = match;
+        const palette = key === "palette" && value.match(/^(\d+)\s*=\s*(#[0-9a-f]{6})$/i);
+        if (palette) values[`palette ${palette[1]}`] = palette[2];
+        else values[key] = value.trim();
+    }
+    return values;
+}
+
+function rgb(hex) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex ?? "")) throw new Error(`Ghostty reported no color: ${hex}`);
+    return {
+        r: Number.parseInt(hex.slice(1, 3), 16),
+        g: Number.parseInt(hex.slice(3, 5), 16),
+        b: Number.parseInt(hex.slice(5, 7), 16),
+    };
+}

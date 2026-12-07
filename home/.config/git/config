@@ -1,0 +1,28 @@
+[credential "https://github.com"]
+	helper = "!/bin/sh -c 'command -v gh >/dev/null 2>&1 && exec gh auth git-credential \"$@\"' --"
+[credential "https://gist.github.com"]
+	helper = "!/bin/sh -c 'command -v gh >/dev/null 2>&1 && exec gh auth git-credential \"$@\"' --"
+[init]
+	defaultBranch = main
+[pull]
+	ff = only
+[push]
+	autoSetupRemote = true
+[fetch]
+	prune = true
+[merge]
+	# zdiff3 needs Git 2.35; Ubuntu 22.04 ships 2.34, where checkout fails on it.
+	conflictStyle = diff3
+[diff]
+	algorithm = histogram
+	colorMoved = default
+[rerere]
+	enabled = true
+[rebase]
+	autoStash = true
+[commit]
+	verbose = true
+[branch]
+	sort = -committerdate
+[include]
+	path = config.local

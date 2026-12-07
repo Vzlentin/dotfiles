@@ -1,0 +1,42 @@
+{
+  "lastChangelogVersion": "1.8.0",
+  "theme": "system",
+  "externalEditor": "nvim",
+  "defaultProvider": "anthropic",
+  "defaultModel": "claude-opus-5-5",
+  "defaultThinkingLevel": "medium",
+  "subagentModel": "anthropic/claude-opus-5-5",
+  "subagentThinkingLevel": "medium",
+  "followUpMode": "all",
+  "harnessTailscale": true,
+  "packages": [
+    "npm:@ogulcancelik/pi-session-recall",
+    "https://github.com/Vzlentin/pi-black",
+    "https://github.com/Vzlentin/pi-ipython",
+    "npm:@vzlentin/pi-workflows",
+    "npm:@vzlentin/pi-agents",
+    "npm:@vzlentin/pi-projects",
+    "npm:pi-autoresearch"
+  ],
+  "tuiMode": "fullscreen",
+  "defaultTools": [
+    "+codemode",
+    "+grep",
+    "+find",
+    "+ls"
+  ],
+  "hideThinkingBlock": false,
+  "compaction": {
+    "modelOverrides": {
+      "anthropic/claude-opus-5-5": {
+        "reserveTokens": 64000
+      },
+      "anthropic/claude-fable-5-2": {
+        "reserveTokens": 500000
+      }
+    }
+  },
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-autoresearch\",\"scope\":\"user\"}": "2.4.0"
+  }
+}

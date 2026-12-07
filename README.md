@@ -1,0 +1,110 @@
+# Dotfiles
+
+Personal, XDG-oriented shell, editor, terminal, and coding-agent configuration managed with GNU Stow and the `dot` CLI.
+
+## Install and manage
+
+```sh
+./dot/bin/dot init
+```
+
+`dot init` installs packages (Homebrew on macOS, apt on Debian and Ubuntu), links `home/` into `$HOME` with GNU Stow, links `~/.local/bin/dot`, configures Rex on macOS, installs Node and Python tools, installs public skills with `npx skills`, and checks the Fish shell setup. It is safe to rerun.
+
+On a server without npm access, run `./dot/bin/dot init --minimal`. Minimal mode installs only core system packages, stows `home/`, and runs the Fish component.
+
+The bootstrap does not install a browser. The `web-search` skill needs Chrome, Brave, Edge, or Chromium, or `WEB_SEARCH_BROWSER_BIN`.
+
+### `dot` commands
+
+| Command | Action |
+| --- | --- |
+| `./dot/bin/dot init` | Install and configure all components (supports `--minimal`, `--only`, `--skip`) |
+| `dot update` | Pull repository updates and update installed components |
+| `dot doctor` | Check installed tools, stowed links, Rex defaults, and Fish setup |
+| `dot stow` | Restow `home/` into `$HOME` and refresh `~/.local/bin/dot` |
+| `dot components` | List registered components and their OS and minimal flags |
+| `dot benchmark-shell` | Measure interactive login startup time for Fish |
+
+## Layout
+
+GNU Stow links `home/` into `$HOME`. Shared directories (`.config`, `.config/git`, `.config/fish`, `.config/fish/conf.d`, `.config/herdr`, `.local/bin`, `.agents/skills`, `.pi/agent`, `.pi/agent/extensions`, `.pi/agent/prompts`) remain real directories so untracked local files and tool-managed files coexist with stowed links. Ignore rules live in `home/.stow-local-ignore`.
+
+| Path | Contents |
+| --- | --- |
+| `dot/` | `dot` CLI entrypoint (`dot/bin/dot`), commands, and component definitions |
+| `packages/` | Homebrew `Brewfile` and Debian/Ubuntu `apt` package lists |
+| `~/.config/fish/` | Fish configuration (`config.fish`, `conf.d/`, `functions/`) |
+| `~/.config/rex/` | Rex Lua entrypoint (`init.lua`), modules (`rex_config/`), and `macos-defaults.conf` |
+| `~/.config/` | bat, Ghostty, Git, Herdr, Neovim, Starship, Workflows |
+| `~/.local/bin/` | Helper scripts (`dot`, `ghme`, `herdr-pi-theme`, `build-stack-locally.sh`) |
+| `~/.pi/agent/` | Pi settings, keybindings, prompts, and local extensions |
+| `~/.agents/skills/` | Shared agent skills |
+| `~/AGENTS.md` | Personal agent rules loaded in every directory under `$HOME` |
+
+## Machine overrides
+
+Fish defaults guard environment variables with `set -q`, so existing values always win. Put machine-specific environment variables, paths, secrets, and interactive helpers in `~/.config/fish/conf.d/local.fish`. Put local Git identity or overrides in `~/.config/git/config.local`. Neither file is tracked.
+
+```fish
+set -gx VAULT "$HOME/vault/Val"
+```
+
+## Shell
+
+Fish shell with native autosuggestions and completions. Modular startup files live in `home/.config/fish/conf.d/` (`00-xdg.fish`, `10-paths.fish`, `20-vite-plus.fish`, `30-direnv.fish`, `40-starship.fish`, `50-abbrs.fish`), and autoloaded functions live in `home/.config/fish/functions/` (including Git worktree helpers `wt*`, `scratch`, `tempd`, `trash`, `bgr`, and `ghmepi`).
+
+The `cy`, `cdxy`, and `agyy` abbreviations expand to `claude`, `codex`, and `agy` with approval checks disabled. Use them only where unrestricted agent access is acceptable.
+
+## Rex
+
+`home/.config/rex/init.lua` loads modular Lua files from `home/.config/rex/rex_config/`:
+
+- `keymaps.lua`: `ctrl+b` prefix bindings for sessions, tabs, and panes
+- `close_pane_or_tab.lua` and `resize_mode.lua`: custom pane actions and resize mode
+- `smart_splits.lua`: `ctrl+h/j/k/l` pane navigation that hands off to Vim or Neovim when it is in the foreground
+
+`home/.config/rex/macos-defaults.conf` declares `com.superlogical.rex` macOS defaults (including `Workspace.showsKeySequenceHints = true` and `rex.client.remoteControl = true`). Run `dot init --only rex` to apply defaults, run `rex config check`, and reload a running Rex server. Relaunch Rex after defaults change.
+
+## Coding agents
+
+`home/.pi/agent/` is the global [Pi](https://pi.dev/) configuration. Local extensions under `home/.pi/agent/extensions/`:
+
+- `clear.ts`: `/clear` command
+- `vault.ts`: `/vault` command
+- `env-autocomplete.ts`: `$NAME` environment-variable path completion
+- `minimal-footer/`: compact status footer
+- `nested-skills.ts`: `.agents/skills/` discovery up the directory tree (deepest skill wins)
+- `git-interceptor.ts`: sets non-interactive Git editor variables and blocks `--no-verify`
+- `continue-after-compaction.ts`: resumes the active task automatically after compaction
+- `pi-cloak/`: masks configured secret patterns when tools read files
+- `git-browse/`: `/gitbrowse` command to open the current repository or file on its Git forge
+
+Run `pi update --extensions` to update packages listed in `settings.json`. `npm:@vzlentin/pi-workflows` provides `workflows` and `harness` in `~/.pi/agent/npm/node_modules/.bin`, which `10-paths.fish` appends last on `PATH`.
+
+Herdr reports Pi state through its own extension. `herdr integration install pi` writes it to `~/.pi/agent/extensions/` outside this repository.
+
+`home/.agents/skills/` holds private [Agent Skills](https://agentskills.io/) and local forks. The `skills` component installs public skills with `npx skills` (`show-me`, `artifacts`, `writing-pr`, `chief-of-staff`, and `dia` on macOS from [Vzlentin/skills](https://github.com/Vzlentin/skills), plus `handoff`, `librarian`, and `better-github-skill`). Existing skills in `~/.agents/skills/` stay untouched. Use `/skill:<name>` to load a skill explicitly.
+
+Ghostty (`home/.config/ghostty/config`) is the single source of truth for colors, with `light:desert-light,dark:desert-dark` under `home/.config/ghostty/themes/`. Pi (`theme = "system"`), Neovim (`terminal.lua`), Bat (`--theme=ansi`), and Starship follow the terminal palette automatically. After a Ghostty theme change, run `herdr-pi-theme` to update Herdr's custom themes and mirror both themes into Rex on macOS.
+
+## Neovim
+
+`lazy.nvim` manages `nvim-treesitter`, `snacks.nvim`, `mini.icons`, `gitsigns.nvim`, `smart-splits.nvim` with `smart-splits-backend-rex`, `which-key.nvim`, `diffview.nvim`, `oil.nvim`, `render-markdown.nvim`, and `follow-md-links.nvim`, pinned in `home/.config/nvim/lazy-lock.json`. Colors use terminal palette indexes 0 to 15 to follow the terminal theme. Python files start `ruff server` when `ruff` is on `PATH`.
+
+| Key | Action |
+| --- | --- |
+| `Ctrl+h/j/k/l` | Move between Neovim windows and Rex panes (`smart-splits.nvim`) |
+| `-` | Open parent directory (`oil.nvim`) |
+| `Space e` / `Cmd+B` | File tree (`H` hidden, `I` ignored) |
+| `Space Space` | Find files |
+| `Space /` | Search text |
+| `Space ,` | Switch buffers |
+| `Space g d` | Open Git diff view (`diffview.nvim`) |
+| `Space g h` | Open current file Git history (`diffview.nvim`) |
+| `Space f` | Format with Ruff |
+| `Space m` | Toggle Markdown rendering (`render-markdown.nvim`) |
+| `gd` | Follow Markdown link (`follow-md-links.nvim`) |
+
+## Add a dotfile
+
+Put the file under `home/` at its path relative to `$HOME`, then run `dot stow`. Prefer the XDG path under `.config/` when the application supports it.

@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# dot: set up, update, and verify this machine from the dotfiles repository.
+# Resolves DOTFILES_DIR, loads dot/lib/dot-lib.sh, and invokes dot_main.
+# Sourcing this file defines all functions without running dot_main.
+
+if [[ -z "${DOT_LIB_LOADED:-}" ]]; then
+    __dot_entry_path="${BASH_SOURCE[0]}"
+    while [[ -L "$__dot_entry_path" ]]; do
+        __dot_entry_dir="$(cd -P "$(dirname "$__dot_entry_path")" && pwd)"
+        __dot_entry_path="$(readlink "$__dot_entry_path")"
+        [[ "$__dot_entry_path" == /* ]] || __dot_entry_path="${__dot_entry_dir}/${__dot_entry_path}"
+    done
+    DOT_ROOT="$(cd -P "$(dirname "$__dot_entry_path")/.." && pwd)"
+    DOTFILES_DIR="$(cd -P "${DOT_ROOT}/.." && pwd)"
+    unset __dot_entry_path __dot_entry_dir
+
+    # shellcheck source=../lib/dot-lib.sh
+    source "${DOT_ROOT}/lib/dot-lib.sh"
+    DOT_LIB_LOADED=1
+fi
+
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    set -euo pipefail
+    dot_main "$@"
+fi

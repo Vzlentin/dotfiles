@@ -1,0 +1,15 @@
+bat
+ca-certificates
+curl
+direnv
+fd-find
+fish
+git
+jq
+python3
+ripgrep
+stow
+unzip
+wl-clipboard
+xclip
+xz-utils

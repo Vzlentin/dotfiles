@@ -1,0 +1,23 @@
+.DS_Store
+*.swp
+*.swo
+*~
+__pycache__/
+*.py[cod]
+.ruff_cache/
+
+# Machine-local shell and certificate overrides
+home/.zprofile.local
+home/.zshrc.local
+home/.config/fish/conf.d/local.fish
+home/.config/fish/fish_variables
+home/*.pem
+
+# Client details
+home/.agents/skills/gcp/
+
+# Pi credentials
+home/.pi/agent/auth.json
+
+# Recreate JavaScript dependencies from lockfiles
+node_modules/

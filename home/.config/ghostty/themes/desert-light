@@ -1,0 +1,24 @@
+# Daytime sibling to desert-dark: warm sunlit parchment, espresso ink,
+# ochre/bronze accents (so Pi's system theme keeps warm surfaces), and emerald cyan.
+palette = 0=#332b24
+palette = 1=#c14a44
+palette = 2=#5d7329
+palette = 3=#9c6f18
+palette = 4=#a85c24
+palette = 5=#8f6338
+palette = 6=#20854e
+palette = 7=#5c5044
+palette = 8=#7d7060
+palette = 9=#c14a44
+palette = 10=#5d7329
+palette = 11=#b07d1a
+palette = 12=#3a6e8c
+palette = 13=#9e527a
+palette = 14=#20854e
+palette = 15=#241e19
+background = #f6efe2
+foreground = #332b24
+cursor-color = #8f6338
+cursor-text = #f6efe2
+selection-background = #e4d4be
+selection-foreground = #241e19

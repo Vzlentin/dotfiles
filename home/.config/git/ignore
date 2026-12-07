@@ -1,0 +1,11 @@
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+*:Zone.Identifier
+*.swp
+*.swo
+*~
+__pycache__/
+*.py[cod]
+.ruff_cache/
