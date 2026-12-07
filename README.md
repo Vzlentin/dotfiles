@@ -53,7 +53,7 @@ set -gx VAULT "$HOME/vault/Val"
 
 Fish shell with native autosuggestions and completions. Modular startup files live in `home/.config/fish/conf.d/` (`00-xdg.fish`, `10-paths.fish`, `20-vite-plus.fish`, `30-direnv.fish`, `40-starship.fish`, `50-abbrs.fish`), and autoloaded functions live in `home/.config/fish/functions/` (including Git worktree helpers `wt*`, `scratch`, `tempd`, `trash`, `bgr`, and `ghmepi`).
 
-The `cy`, `cdxy`, and `agyy` abbreviations expand to `claude`, `codex`, and `agy` with approval checks disabled. Use them only where unrestricted agent access is acceptable.
+The `claude`, `codex`, and `agy` abbreviations expand to the same commands with approval checks disabled. Type `command claude`, `command codex`, or `command agy` to run them with approval checks.
 
 ## Rex
 

@@ -12,10 +12,10 @@ abbr -a -- gp 'git pull'
 abbr -a -- gP 'git push'
 abbr -a -- gco 'git checkout'
 
-# Opt-in autonomous agent abbreviations
-abbr -a -- cy 'claude --dangerously-skip-permissions'
-abbr -a -- cdxy 'codex --dangerously-bypass-approvals-and-sandbox'
-abbr -a -- agyy 'agy --dangerously-skip-permissions'
+# Agents run without approval checks; `command <name>` runs them with checks
+abbr -a -- claude 'claude --dangerously-skip-permissions'
+abbr -a -- codex 'codex --dangerously-bypass-approvals-and-sandbox'
+abbr -a -- agy 'agy --dangerously-skip-permissions'
 
 # Listing and navigation
 abbr -a -- ll 'ls -l'
