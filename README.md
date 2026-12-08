@@ -59,11 +59,11 @@ The `claude`, `codex`, and `agy` abbreviations expand to the same commands with 
 
 `home/.config/rex/init.lua` loads modular Lua files from `home/.config/rex/rex_config/`:
 
-- `keymaps.lua`: `ctrl+b` prefix bindings for sessions, tabs, and panes
-- `close_pane_or_tab.lua` and `resize_mode.lua`: custom pane actions and resize mode
+- `keymaps.lua`: prefix-free `cmd+` and `shift+cmd+` bindings on top of Rex's macOS defaults (`shift+cmd+h/l` tabs, `shift+cmd+k/j` sessions, `cmd+o` last agent ping, `cmd+j`/`cmd+i` focus history, `shift+cmd+r` resize mode, `shift+cmd+e`/`m` move pane to tab, `cmd+s`/`cmd+l` floating shell and `lazygit`, `cmd+e` rename tab, `shift+cmd+b` sidebar)
+- `close_pane_or_tab.lua`, `focus_last_ping.lua`, `floating_lazygit.lua`, and `resize_mode.lua`: custom pane and agent actions plus resize mode
 - `smart_splits.lua`: `ctrl+h/j/k/l` pane navigation that hands off to Vim or Neovim when it is in the foreground
 
-`home/.config/rex/macos-defaults.conf` declares `com.superlogical.rex` macOS defaults (including `Workspace.showsKeySequenceHints = true` and `rex.client.remoteControl = true`). Run `dot init --only rex` to apply defaults, run `rex config check`, and reload a running Rex server. Relaunch Rex after defaults change.
+`home/.config/rex/macos-defaults.conf` declares `com.superlogical.rex` macOS defaults (including `Workspace.terminalOptionKeyBehavior = leftActsAsAlt`, `Workspace.showsKeySequenceHints = true`, and `rex.client.remoteControl = true`). Run `dot init --only rex` to apply defaults, run `rex config check`, and reload a running Rex server. Relaunch Rex after defaults change.
 
 ## Coding agents
 
@@ -76,7 +76,7 @@ The `claude`, `codex`, and `agy` abbreviations expand to the same commands with 
 - `nested-skills.ts`: `.agents/skills/` discovery up the directory tree (deepest skill wins)
 - `git-interceptor.ts`: sets non-interactive Git editor variables and blocks `--no-verify`
 - `continue-after-compaction.ts`: resumes the active task automatically after compaction
-- `pi-cloak/`: masks configured secret patterns when tools read files
+- `pi-cloak/`: masks configured secret patterns from `home/.pi/agent/cloak.json` when tools read files
 - `git-browse/`: `/gitbrowse` command to open the current repository or file on its Git forge
 
 Run `pi update --extensions` to update packages listed in `settings.json`. `npm:@vzlentin/pi-workflows` provides `workflows` and `harness` in `~/.pi/agent/npm/node_modules/.bin`, which `10-paths.fish` appends last on `PATH`.

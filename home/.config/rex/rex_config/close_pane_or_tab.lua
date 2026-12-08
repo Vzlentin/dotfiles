@@ -1,5 +1,5 @@
 -- Close pane, or close the tab when closing its last pane.
--- Bound to ctrl+b x in rex_config/keymaps.lua.
+-- Bound to cmd+w in rex_config/keymaps.lua.
 
 local function count_window_blocks(window)
     local count = 0

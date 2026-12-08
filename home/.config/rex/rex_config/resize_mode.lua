@@ -1,4 +1,4 @@
--- Exclusive resize mode, entered with ctrl+b shift+r (see rex_config/keymaps.lua).
+-- Exclusive resize mode, entered with shift+cmd+r (see rex_config/keymaps.lua).
 -- Escape exits the mode by default.
 
 rex.mode("resize", { exclusive = true })

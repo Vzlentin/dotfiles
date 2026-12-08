@@ -58,7 +58,7 @@ vim.cmd("colorscheme terminal")
 vim.keymap.set("n", "<Esc>", "<Cmd>nohlsearch<CR>", { silent = true })
 
 -- Option+Left/Right move by word, like b and e. Shift adds a selection.
--- Ghostty sends Option as Alt, so Option+Left arrives as <M-Left>.
+-- Rex and Ghostty send Option as Alt, so Option+Left arrives as <M-Left>.
 local moves = {
     ["<M-Left>"] = "b", ["<M-Right>"] = "e",
     ["<S-Left>"] = "h", ["<S-Right>"] = "l", ["<S-Up>"] = "k", ["<S-Down>"] = "j",
@@ -72,6 +72,13 @@ for key, motion in pairs(moves) do
 end
 -- In Insert mode, the cursor goes after the word end, not on it.
 vim.keymap.set("i", "<M-Right>", "<C-o>e<Right>")
+-- macOS word and line editing across Insert and Command-line modes.
+vim.keymap.set("c", "<M-Left>", "<S-Left>")
+vim.keymap.set("c", "<M-Right>", "<S-Right>")
+vim.keymap.set({ "i", "c" }, "<M-BS>", "<C-w>")
+vim.keymap.set("i", "<C-u>", "<C-g>u<C-u>")
+vim.keymap.set("i", "<D-BS>", "<C-g>u<C-u>")
+vim.keymap.set("c", "<D-BS>", "<C-u>")
 
 local group = vim.api.nvim_create_augroup("dotfiles", {})
 

@@ -1,45 +1,32 @@
--- Key bindings built around the ctrl+b prefix.
+-- Direct macOS-native key bindings built on top of Rex's Cmd defaults.
 -- Custom actions and modes are defined in sibling rex_config/*.lua files.
+-- cmd+b stays unbound so Neovim receives <D-b> for its file tree.
 
-local P = "ctrl+b>"
+-- Forward Option+Left/Right and Option+Backspace as Alt keys so Fish and Neovim
+-- receive <M-Left>, <M-Right>, and <M-BS> consistently from either Option key.
+rex.bind("alt+left", "pane.send_key", { key = "alt+left" })
+rex.bind("alt+right", "pane.send_key", { key = "alt+right" })
+rex.bind("alt+backspace", "pane.send_key", { key = "alt+backspace" })
 
--- Forward ctrl+b to the active pane when pressed twice after the prefix.
-rex.bind(P .. "ctrl+b", "pane.send_key", { key = "ctrl+b" })
+-- Spatial navigation: ctrl+hjkl moves panes/Neovim (smart_splits.lua),
+-- shift+cmd+h/l moves tabs, shift+cmd+k/j moves sessions.
+rex.bind("shift+cmd+h", "client.tab.previous")
+rex.bind("shift+cmd+l", "client.tab.next")
+rex.bind("shift+cmd+k", "session.previous")
+rex.bind("shift+cmd+j", "session.next")
 
--- App and sessions
-rex.bind("ctrl+alt+k", "session.previous")
-rex.bind("ctrl+alt+up", "session.previous")
-rex.bind("ctrl+alt+j", "session.next")
-rex.bind("ctrl+alt+down", "session.next")
+-- Agent activity and focus history
+rex.bind("cmd+o", "focus_last_ping")
+rex.bind("shift+cmd+o", "pane.view_activity")
+rex.bind("cmd+j", "client.navigate.back")
+rex.bind("cmd+i", "client.navigate.forward")
 
-rex.bind(P .. "f", "session.switch")
-rex.bind(P .. "shift+/", "client.palette.toggle")
-rex.bind(P .. "r", "client.config.reload")
-rex.bind(P .. "b", "client.sidebar.toggle")
-rex.bind(P .. "shift+n", "session.new")
-rex.bind(P .. "shift+w", "session.rename")
-
--- Tabs
-rex.bind(P .. "c", "client.tab.new")
-rex.bind(P .. ",", "client.tab.rename")
-rex.bind(P .. "p", "client.tab.previous")
-rex.bind(P .. "n", "client.tab.next")
-for i = 1, 9 do
-    rex.bind(P .. i, "client.tab.goto", { index = i })
-end
-rex.bind(P .. "shift+x", "client.tab.close")
-
--- Panes
-rex.bind(P .. "/", "pane.split", { direction = "right" })
-rex.bind(P .. "enter", "pane.split", { direction = "down" })
-rex.bind(P .. "x", "close_pane_or_tab")
-rex.bind(P .. "m", "pane.zoom")
-
-for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
-    rex.bind(P .. "shift+" .. key, "pane.move", { direction = direction })
-end
-
-rex.bind(P .. "tab", "pane.focus_next")
-rex.bind(P .. "shift+tab", "pane.focus_previous")
-rex.bind(P .. "v", "client.find.open")
-rex.bind(P .. "shift+r", "client.mode.enter", { name = "resize" })
+-- Panes, tabs, and floating overlays
+rex.bind("cmd+w", "close_pane_or_tab")
+rex.bind("shift+cmd+r", "client.mode.enter", { name = "resize" })
+rex.bind("shift+cmd+e", "pane.move_to_new_tab")
+rex.bind("shift+cmd+m", "pane.move_to_tab")
+rex.bind("cmd+s", "pane.new_floating")
+rex.bind("cmd+l", "floating_lazygit")
+rex.bind("cmd+e", "client.tab.rename")
+rex.bind("shift+cmd+b", "client.sidebar.toggle")
