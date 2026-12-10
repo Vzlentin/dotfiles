@@ -8,7 +8,6 @@
   "subagentModel": "anthropic/claude-opus-5-5",
   "subagentThinkingLevel": "medium",
   "followUpMode": "all",
-  "harnessTailscale": true,
   "packages": [
     "npm:@ogulcancelik/pi-session-recall",
     "https://github.com/Vzlentin/pi-black",
