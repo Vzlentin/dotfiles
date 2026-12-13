@@ -9,7 +9,6 @@
   "subagentThinkingLevel": "medium",
   "followUpMode": "all",
   "packages": [
-    "npm:@ogulcancelik/pi-session-recall",
     "https://github.com/Vzlentin/pi-black",
     "https://github.com/Vzlentin/pi-ipython",
     "npm:@vzlentin/pi-workflows",
@@ -40,6 +39,7 @@
   },
   "radiusIntroShown": true,
   "modelThinkingLevels": {
-    "google-ai-ultra/gemini-4-neon": "high"
+    "google-ai-ultra/gemini-4-neon": "medium"
   }
+
 }
