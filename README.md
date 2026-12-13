@@ -89,7 +89,7 @@ Ghostty (`home/.config/ghostty/config`) is the single source of truth for colors
 
 ## Neovim
 
-`lazy.nvim` manages `nvim-treesitter`, `snacks.nvim`, `mini.icons`, `gitsigns.nvim`, `smart-splits.nvim` with `smart-splits-backend-rex`, `which-key.nvim`, `diffview.nvim`, `oil.nvim`, `render-markdown.nvim`, and `follow-md-links.nvim`, pinned in `home/.config/nvim/lazy-lock.json`. Colors use terminal palette indexes 0 to 15 to follow the terminal theme. Python files start `ruff server` when `ruff` is on `PATH`.
+`lazy.nvim` manages `nvim-treesitter`, `snacks.nvim`, `mini.icons`, `gitsigns.nvim`, `smart-splits.nvim` with `smart-splits-backend-rex`, `which-key.nvim`, `diffview.nvim`, `oil.nvim`, `render-markdown.nvim`, and `follow-md-links.nvim`, pinned in `home/.config/nvim/lazy-lock.json`. Colors use terminal palette indexes 0 to 15 to follow the terminal theme. Python files start `ruff server` when `ruff` is on `PATH`. Yanks go to the clipboard of the device in use through the terminal (OSC 52), on macOS, Linux, WSL, over SSH and in Rex on the iPad. To paste from outside Neovim, use `Cmd+V`: `p` reads Neovim's own register.
 
 | Key | Action |
 | --- | --- |

@@ -30,25 +30,18 @@ vim.o.confirm = true
 -- Terminal and display
 vim.o.shell = "/bin/sh"
 vim.o.mouse = "a"
-if vim.fn.has("mac") == 1 then
-    vim.o.clipboard = "unnamedplus"
-elseif vim.fn.has("wsl") == 1 then
-    if vim.fn.executable("win32yank.exe") == 1 then
-        vim.o.clipboard = "unnamedplus"
-    elseif vim.fn.has("nvim-0.10") == 1 then
-        local osc52 = require("vim.ui.clipboard.osc52")
-        vim.g.clipboard = {
-            name = "OSC 52",
-            copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
-            paste = { ["+"] = osc52.paste("+"), ["*"] = osc52.paste("*") },
-        }
-        vim.o.clipboard = "unnamedplus"
-    end
-elseif ((vim.env.WAYLAND_DISPLAY or "") ~= "" and vim.fn.executable("wl-copy") == 1)
-    or ((vim.env.DISPLAY or "") ~= "" and (vim.fn.executable("xclip") == 1 or vim.fn.executable("xsel") == 1))
-then
-    vim.o.clipboard = "unnamedplus"
+-- Yanks go through the terminal (OSC 52) to the clipboard of the device in use.
+-- Pastes from outside come in with Cmd+V, so p reads the unnamed register.
+local osc52 = require("vim.ui.clipboard.osc52")
+local function paste_unnamed()
+    return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") }
 end
+vim.g.clipboard = {
+    name = "OSC 52",
+    copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
+    paste = { ["+"] = paste_unnamed, ["*"] = paste_unnamed },
+}
+vim.o.clipboard = "unnamedplus"
 vim.o.list = true
 vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 -- Palette indexes instead of RGB, so colors come from the terminal theme.
