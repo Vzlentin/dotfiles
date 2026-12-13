@@ -1,6 +1,7 @@
 - `init.lua` only bootstraps. Put config in `rex_config/`. Give each custom action its own file, and require it in `rex_config/init.lua` before `keymaps.lua`, which binds actions by name.
 - The `ctrl+b` prefix keys mirror `home/.config/herdr/config.toml`. Keep the two in step.
 - Rex for Mac ships default shortcuts that `rex keymap` on a server does not list. Check https://www.superlogical.com/rex/docs/reference/mac-actions.md before you bind or override a key.
+- Rex for iOS performs fewer actions than Rex for Mac, and it does not run keys bound to Lua functions. For a key that must also work on the iPad, bind an action listed in https://www.superlogical.com/rex/docs/reference/ios-actions.md, such as `pane.focus.left`, not `pane.focus`.
 - Put app settings (fonts, Option key, tabs, sidebar) in `macos-defaults.conf`, not in Lua.
 - Docs: https://www.superlogical.com/rex/docs.md (add `.md` to any page). Read API arguments with `rex api describe <method>`.
 - Rex for Mac runs every key and action from the config of its own bundled server, also for sessions on a remote host. A reload on a Linux server does not change the keys on the Mac.
