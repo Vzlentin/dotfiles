@@ -79,7 +79,7 @@ The `claude`, `codex`, and `agy` abbreviations expand to the same commands with 
 - `pi-cloak/`: masks configured secret patterns from `home/.pi/agent/cloak.json` when tools read files
 - `git-browse/`: `/gitbrowse` command to open the current repository or file on its Git forge
 
-Run `pi update --extensions` to update packages listed in `settings.json`. `npm:@vzlentin/pi-workflows` provides `workflows` and `harness` in `~/.pi/agent/npm/node_modules/.bin`, which `10-paths.fish` appends last on `PATH`.
+Run `pi update --extensions` to update packages listed in `settings.json`. `10-paths.fish` puts Pi's managed launcher (`~/.pi/agent/bin`) on `PATH` after `~/.local/bin`. `npm:@vzlentin/pi-workflows` provides `workflows` and `harness` in `~/.pi/agent/npm/node_modules/.bin`, which `10-paths.fish` appends last on `PATH`, so its older `pi` never shadows the launcher.
 
 Herdr reports Pi state through its own extension. `herdr integration install pi` writes it to `~/.pi/agent/extensions/` outside this repository.
 

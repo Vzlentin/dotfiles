@@ -22,8 +22,13 @@ if test -d "$HOME/.local/bin"
     fish_add_path --global --path --move "$HOME/.local/bin"
 end
 
+# Pi's managed launcher; it must come before the npm folder below.
+if test -d "$HOME/.pi/agent/bin"
+    fish_add_path --global --path --move "$HOME/.pi/agent/bin"
+end
+
 # Pi's npm folder has workflows and harness commands; append last so its older
-# pi binary never shadows ~/.local/bin/pi.
+# pi binary never shadows the managed launcher.
 if test -d "$HOME/.pi/agent/npm/node_modules/.bin"
     fish_add_path --global --append --path "$HOME/.pi/agent/npm/node_modules/.bin"
 end
