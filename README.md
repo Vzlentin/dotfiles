@@ -78,6 +78,9 @@ The `claude`, `codex`, and `agy` abbreviations expand to the same commands with 
 - `continue-after-compaction.ts`: resumes the active task automatically after compaction
 - `pi-cloak/`: masks configured secret patterns from `home/.pi/agent/cloak.json` when tools read files
 - `git-browse/`: `/gitbrowse` command to open the current repository or file on its Git forge
+- `retrofork.ts`: `/retrofork [<prompt>]` command to fork the session into a pane beside it and run the `retro` skill there
+- `sideprompt.ts`: `ctrl+shift+g` shortcut to edit the prompt in `$EDITOR` in a pane beside Pi
+- `vc/`: `/vc` command and `ctrl+shift+y` shortcut to move through the blocks of agent messages and copy one
 
 Run `pi update --extensions` to update packages listed in `settings.json`. `10-paths.fish` puts Pi's managed launcher (`~/.pi/agent/bin`) on `PATH` after `~/.local/bin`. `npm:@vzlentin/pi-workflows` provides `workflows` and `harness` in `~/.pi/agent/npm/node_modules/.bin`, which `10-paths.fish` appends last on `PATH`, so its older `pi` never shadows the launcher.
 
