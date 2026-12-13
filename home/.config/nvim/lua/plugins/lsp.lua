@@ -25,15 +25,53 @@ return {
             },
         },
     },
+    {
+        "mason-org/mason.nvim",
+        opts = { ui = { border = "rounded" } },
+    },
+    {
+        "WhoIsSethDaniel/mason-tool-installer.nvim",
+        dependencies = {
+            "mason-org/mason.nvim",
+            { "mason-org/mason-lspconfig.nvim", opts = { automatic_enable = false } },
+        },
+        opts = function()
+            local ensure_installed = {
+                "ty",
+                "vtsls",
+                "oxlint",
+                "biome",
+                "bashls",
+                "jsonls",
+                "yamlls",
+                "taplo",
+                "lua_ls",
+                "prettierd",
+                "stylua",
+                "shfmt",
+                "shellcheck",
+            }
+            -- Prefer system ruff (uv) and rust-analyzer (rustup) when already installed.
+            if vim.fn.executable("ruff") ~= 1 then
+                table.insert(ensure_installed, "ruff")
+            end
+            if vim.fn.executable("rust-analyzer") ~= 1 then
+                table.insert(ensure_installed, "rust_analyzer")
+            end
+            return {
+                ensure_installed = ensure_installed,
+                run_on_start = true,
+                start_delay = 2000,
+                debounce_hours = 12,
+            }
+        end,
+    },
     { "b0o/schemastore.nvim", lazy = true },
     {
         "neovim/nvim-lspconfig",
         event = { "BufReadPre", "BufNewFile" },
-        cmd = { "LspInfo", "Mason" },
+        cmd = { "LspInfo" },
         dependencies = {
-            "mason-org/mason.nvim",
-            "mason-org/mason-lspconfig.nvim",
-            "WhoIsSethDaniel/mason-tool-installer.nvim",
             "b0o/schemastore.nvim",
         },
         config = function()
@@ -140,39 +178,6 @@ return {
                 vim.lsp.config(name, vim.tbl_deep_extend("force", { capabilities = capabilities }, config))
                 vim.lsp.enable(name)
             end
-
-            require("mason").setup({ ui = { border = "rounded" } })
-            require("mason-lspconfig").setup({ automatic_enable = false })
-
-            local ensure_installed = {
-                "ty",
-                "vtsls",
-                "oxlint",
-                "biome",
-                "bashls",
-                "jsonls",
-                "yamlls",
-                "taplo",
-                "lua_ls",
-                "prettierd",
-                "stylua",
-                "shfmt",
-                "shellcheck",
-            }
-            -- Prefer system ruff (uv) and rust-analyzer (rustup) when already installed.
-            if vim.fn.executable("ruff") ~= 1 then
-                table.insert(ensure_installed, "ruff")
-            end
-            if vim.fn.executable("rust-analyzer") ~= 1 then
-                table.insert(ensure_installed, "rust_analyzer")
-            end
-
-            require("mason-tool-installer").setup({
-                ensure_installed = ensure_installed,
-                run_on_start = true,
-                start_delay = 2000,
-                debounce_hours = 12,
-            })
         end,
     },
 }
