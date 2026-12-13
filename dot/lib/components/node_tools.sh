@@ -1,6 +1,6 @@
-# Node.js ecosystem tools: skill lockfile dependencies, pele, pnpm, and Vite+ (vp).
+# Node.js ecosystem tools: skill lockfile dependencies, pele, pnpm, bun, and Vite+ (vp).
 
-__define_component node_tools all optional no "Node tools (skill deps, Pele, pnpm, Vite+)"
+__define_component node_tools all optional no "Node tools (skill deps, Pele, pnpm, bun, Vite+)"
 
 __install_skill_npm_deps() {
     [[ -d "${HOME_DIR}/.agents" ]] || return 0
@@ -73,6 +73,7 @@ component_node_tools_install() {
     __try "Skill npm dependencies" __install_skill_npm_deps || status=1
     __try "Install pele" __install_global_npm_package pele install || status=1
     __try "Install pnpm" __install_global_npm_package pnpm install || status=1
+    __try "Install bun" __install_global_npm_package bun install || status=1
     __try "Install Vite+ (vp)" __install_vite_plus || status=1
     return "$status"
 }
@@ -87,6 +88,7 @@ component_node_tools_update() {
     __try "Skill npm dependencies" __install_skill_npm_deps || status=1
     __try "Update pele" __install_global_npm_package pele update || status=1
     __try "Update pnpm" __install_global_npm_package pnpm update || status=1
+    __try "Update bun" __install_global_npm_package bun update || status=1
     __try "Install Vite+ (vp)" __install_vite_plus || status=1
     return "$status"
 }
@@ -111,5 +113,6 @@ component_node_tools_check() {
     __doctor_check --warn --hint "run: ${SCRIPT_NAME} init --only node_tools" "web-search skill npm dependencies are installed" __web_search_deps_installed
     __doctor_check --warn --hint "run: ${SCRIPT_NAME} init --only node_tools" "pele is installed globally" __pele_installed
     __doctor_check --warn --hint "run: ${SCRIPT_NAME} init --only node_tools" "pnpm is installed" __command_exists pnpm
+    __doctor_check --warn --hint "run: ${SCRIPT_NAME} init --only node_tools" "bun is installed" __command_exists bun
     __doctor_check --warn --hint "run: ${SCRIPT_NAME} init --only node_tools" "Vite+ (vp) is installed" __vp_installed
 }
