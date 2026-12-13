@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.9.0",
+  "lastChangelogVersion": "1.10.0",
   "theme": "system",
   "externalEditor": "nvim",
   "defaultProvider": "google-ai-ultra",
@@ -14,8 +14,8 @@
     "https://github.com/Vzlentin/pi-ipython",
     "npm:@vzlentin/pi-workflows",
     "npm:@vzlentin/pi-agents",
-    "npm:@vzlentin/pi-projects",
-    "npm:pi-autoresearch"
+    "npm:pi-autoresearch",
+    "npm:@vzlentin/pi-projects"
   ],
   "tuiMode": "fullscreen",
   "defaultTools": [
@@ -37,5 +37,9 @@
   },
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-autoresearch\",\"scope\":\"user\"}": "2.4.0"
+  },
+  "radiusIntroShown": true,
+  "modelThinkingLevels": {
+    "google-ai-ultra/gemini-4-neon": "high"
   }
 }
