@@ -19,8 +19,41 @@ __linux_neovim_ready() {
     "$nvim_bin" --clean --headless -c 'if has("nvim-0.12") | qa | else | cq | endif' >/dev/null 2>&1
 }
 
+__linux_neovim_version() {
+    local nvim_bin
+    nvim_bin="$(__linux_command_path nvim)" || return 1
+    "$nvim_bin" --version 2>/dev/null | awk 'NR==1 { print $2 }'
+}
+
+__linux_neovim_latest_tag() {
+    local effective_url tag
+    effective_url="$(curl --fail --location --silent --show-error --head \
+        --connect-timeout 15 --max-time 30 \
+        -o /dev/null -w '%{url_effective}' \
+        "https://github.com/neovim/neovim/releases/latest")" || return 1
+    tag="${effective_url##*/}"
+    [[ "$tag" == v* ]] || return 1
+    printf '%s\n' "$tag"
+}
+
 __install_linux_neovim() {
-    if __linux_neovim_ready; then
+    local mode="${1:-install}"
+    if [[ "$mode" == "update" ]]; then
+        if __linux_neovim_ready; then
+            local current_version latest_tag
+            current_version="$(__linux_neovim_version)"
+            if latest_tag="$(__linux_neovim_latest_tag)"; then
+                if [[ "$current_version" == "$latest_tag" ]]; then
+                    __print_success "Neovim is up to date (${current_version})"
+                    return 0
+                fi
+                __print_info "Updating Neovim (${current_version} -> ${latest_tag})..."
+            else
+                __print_warning "Could not check latest Neovim release; keeping ${current_version}"
+                return 0
+            fi
+        fi
+    elif __linux_neovim_ready; then
         __print_success "Neovim (>= 0.12) is installed"
         return 0
     fi
@@ -238,7 +271,11 @@ component_linux_extras_install() {
 
 component_linux_extras_update() {
     local status=0
-    component_linux_extras_install || status=1
+    __try "Node 22 install" __install_linux_node || status=1
+    __try "Neovim update" __install_linux_neovim update || status=1
+    __try "tree-sitter CLI install" __install_linux_tree_sitter || status=1
+    __try "Starship install" __install_linux_starship || status=1
+    __try "uv install" __install_linux_uv || status=1
     if __linux_command_path uv >/dev/null; then
         __try "uv self update" uv self update || true
     fi
