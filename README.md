@@ -59,7 +59,7 @@ The `claude`, `codex`, and `agy` abbreviations expand to the same commands with 
 
 `home/.config/rex/init.lua` loads modular Lua files from `home/.config/rex/rex_config/`:
 
-- `keymaps.lua`: prefix-free `cmd+` and `shift+cmd+` bindings on top of Rex's macOS defaults (`shift+cmd+h/l` tabs, `shift+cmd+k/j` sessions, `cmd+o` last agent ping, `cmd+j`/`cmd+i` focus history, `shift+cmd+r` resize mode, `shift+cmd+e`/`m` move pane to tab, `cmd+s`/`cmd+l` floating shell and `lazygit`, `cmd+e` rename tab, `shift+cmd+b` sidebar)
+- `keymaps.lua`: Herdr-style `ctrl+b` prefix bindings that match `home/.config/herdr/config.toml` (`p`/`n`/`1-9` tabs, `f` session picker, `h/j/k/l` focus, `shift+h/j/k/l` move, `v`/`-` split, `z` zoom, `r` resize mode, `o` last agent ping, `g` floating `lazygit`, `t` floating shell), `ctrl+alt+k/j` sessions, and `cmd+w` close pane or tab, on top of Rex's macOS defaults
 - `close_pane_or_tab.lua`, `focus_last_ping.lua`, `floating_lazygit.lua`, and `resize_mode.lua`: custom pane and agent actions plus resize mode
 - `smart_splits.lua`: `ctrl+h/j/k/l` pane navigation that hands off to Vim or Neovim when it is in the foreground
 

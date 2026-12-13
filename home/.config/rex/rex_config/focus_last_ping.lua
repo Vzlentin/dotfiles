@@ -1,8 +1,8 @@
--- Jump to the most recently alerted agent pane across all sessions.
+-- Jump to the most recently alerted agent pane of the focused host.
 -- Prefers blocked, error, and done states over working, skipping the current pane.
--- Falls back to the built-in activity picker when no program status records exist.
+-- Falls back to the built-in activity view when no agent pane qualifies.
 
-local terminal = "com.superlogical.terminal"
+local agents = require("rex_config.agents")
 
 local function state_priority(state)
     if state == "blocked" or state == "error" or state == "done" then
@@ -14,32 +14,17 @@ local function state_priority(state)
     return 0
 end
 
-local function best_record_for_block(session_id, block_id)
-    local ok, res = pcall(rex.call, "block.method", {
-        session_id = session_id,
-        block_id = block_id,
-        method = terminal .. ".program_status",
-        args = {},
-    })
-    if not ok or type(res) ~= "table" or type(res.records) ~= "table" then
-        return nil
-    end
-
-    local best_prio = 0
-    local best_ts = ""
-    for _, rec in ipairs(res.records) do
-        local prio = state_priority(rec.state)
-        local ts = rec.updated_at or ""
-        if prio > best_prio or (prio == best_prio and prio > 0 and ts > best_ts) then
-            best_prio = prio
-            best_ts = ts
+-- The best priority of a pane's records, and the latest update at that priority.
+local function rank(records)
+    local prio, ts = 0, ""
+    for _, rec in ipairs(records) do
+        local p = state_priority(rec.state)
+        local t = rec.updated_at or ""
+        if p > prio or (p == prio and t > ts) then
+            prio, ts = p, t
         end
     end
-
-    if best_prio == 0 then
-        return nil
-    end
-    return { priority = best_prio, updated_at = best_ts }
+    return prio, ts
 end
 
 rex.action({
@@ -48,36 +33,12 @@ rex.action({
     category = "Agents",
     keywords = "agent ping unread activity done blocked",
     run = function(ctx)
-        local listed, err = rex.call("session.list", {})
-        if err ~= nil or type(listed) ~= "table" then
-            rex.client.queue("client.sidebar.activity.toggle", {})
-            return
-        end
-
-        local best
-        for _, sess in ipairs(listed.sessions or {}) do
-            local view = rex.call("session.view", { session_id = sess.session_id })
-            for _, win in ipairs((view and view.windows) or {}) do
-                for _, layer in ipairs(win.layers or {}) do
-                    for _, block in ipairs(layer.blocks or {}) do
-                        if block.creator_name == terminal and block.block_id ~= ctx.block_id then
-                            local candidate = best_record_for_block(sess.session_id, block.block_id)
-                            if candidate then
-                                local better = best == nil
-                                    or candidate.priority > best.priority
-                                    or (candidate.priority == best.priority and candidate.updated_at > best.updated_at)
-                                if better then
-                                    best = {
-                                        session_id = sess.session_id,
-                                        window_id = win.window_id,
-                                        block_id = block.block_id,
-                                        priority = candidate.priority,
-                                        updated_at = candidate.updated_at,
-                                    }
-                                end
-                            end
-                        end
-                    end
+        local best, best_prio, best_ts
+        for _, agent in ipairs(agents.list()) do
+            if agent.block_id ~= ctx.block_id then
+                local prio, ts = rank(agent.records)
+                if prio > 0 and (best == nil or prio > best_prio or (prio == best_prio and ts > best_ts)) then
+                    best, best_prio, best_ts = agent, prio, ts
                 end
             end
         end
@@ -86,16 +47,6 @@ rex.action({
             rex.client.queue("client.sidebar.activity.toggle", {})
             return
         end
-
-        rex.call("session.focus_block", {
-            session_id = best.session_id,
-            block_id = best.block_id,
-        })
-        if best.session_id ~= ctx.session_id then
-            rex.client.queue("session.select", {
-                session_id = best.session_id,
-                window_id = best.window_id,
-            })
-        end
+        agents.focus(ctx, best)
     end,
 })
