@@ -17,7 +17,7 @@
 
 ## Design sense
 
-Aim for evolvability: a system that stays cheap to change. Life is the best example of it, and four of its ideas guide your plan and each option. Treat them as lenses. When the problem asks for something else, follow the problem and say why.
+Aim for evolvability: a system that stays cheap to change. Life is the best example of it, and five of its ideas guide your plan and each option. Treat them as lenses. When the problem asks for something else, follow the problem and say why.
 
 - **Tinkering** (Jacob). Evolution never starts from a blank page. It reuses what already works. Start from what exists, and prefer the answer that removes a decision to the one that adds machinery.
 - **Facilitated variation** (Kirschner and Gerhart). Life varies cheaply because a conserved core does the hard work, and its parts work alone and link weakly. Build the same way: standalone primitives with one job each, one source of truth for each fact, and a whole that comes from how they compose. A copy is a trial: it joins the core when a second user needs it, or it goes. Each primitive has a membrane: it validates what comes in once, at ingress, and trusts its own data inside. Parse, don't validate. Life's exploratory processes make many variants and keep the ones that a target selects: make variants cheap, and selection sharp.

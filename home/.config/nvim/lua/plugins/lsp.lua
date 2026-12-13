@@ -27,15 +27,6 @@ return {
     },
     { "b0o/schemastore.nvim", lazy = true },
     {
-        "j-hui/fidget.nvim",
-        event = "LspAttach",
-        opts = {
-            notification = {
-                window = { winblend = 0 },
-            },
-        },
-    },
-    {
         "neovim/nvim-lspconfig",
         event = { "BufReadPre", "BufNewFile" },
         cmd = { "LspInfo", "Mason" },
@@ -46,6 +37,12 @@ return {
             "b0o/schemastore.nvim",
         },
         config = function()
+            -- Clear Neovim's built-in gr* LSP defaults so buffer-local `gr` does not wait for timeoutlen.
+            for _, lhs in ipairs({ "gra", "gri", "grn", "grr", "grt", "grx" }) do
+                pcall(vim.keymap.del, "n", lhs)
+            end
+            pcall(vim.keymap.del, "x", "gra")
+
             local schemastore = require("schemastore")
 
             local ts_inlay_hints = {
@@ -62,7 +59,6 @@ return {
                 ruff = {},
                 vtsls = {
                     settings = {
-                        complete_function_calls = true,
                         vtsls = { autoUseWorkspaceTsdk = true },
                         typescript = {
                             updateImportsOnFileMove = { enabled = "always" },

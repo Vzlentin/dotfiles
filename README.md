@@ -59,8 +59,8 @@ The `claude`, `codex`, and `agy` abbreviations expand to the same commands with 
 
 `home/.config/rex/init.lua` loads modular Lua files from `home/.config/rex/rex_config/`:
 
-- `keymaps.lua`: Herdr-style `ctrl+b` prefix bindings that match `home/.config/herdr/config.toml` (`p`/`n`/`1-9` tabs, `f` session picker, `h/j/k/l` focus, `shift+h/j/k/l` move, `v`/`-` split, `z` zoom, `r` resize mode, `o` last agent ping, `g` floating `lazygit`, `t` floating shell), `ctrl+alt+k/j` sessions, and `cmd+w` close pane or tab, on top of Rex's macOS defaults
-- `close_pane_or_tab.lua`, `focus_last_ping.lua`, `floating_lazygit.lua`, and `resize_mode.lua`: custom pane and agent actions plus resize mode
+- `keymaps.lua`: Herdr-style `ctrl+b` prefix bindings that match `home/.config/herdr/config.toml` (`p`/`n`/`1-9` tabs, `f` session picker, `shift+1-9` sessions, `h/j/k/l` focus, `shift+h/j/k/l` move, `v`/`-` split, `z` zoom, `r` resize mode, `o` last unread agent ping, `g` floating `lazygit`, `t` floating shell), `ctrl+alt+h/l` agents, `ctrl+alt+k/j` sessions, `cmd+o` last unread agent ping, and `cmd+w` close pane or tab, on top of Rex's macOS defaults
+- `agents.lua`, `agent_nav.lua`, `close_pane_or_tab.lua`, `focus_last_ping.lua`, `floating_lazygit.lua`, `goto_session.lua`, and `resize_mode.lua`: custom pane, session, and agent actions plus resize mode
 - `smart_splits.lua`: `ctrl+h/j/k/l` pane navigation that hands off to Vim or Neovim when it is in the foreground
 
 `home/.config/rex/macos-defaults.conf` declares `com.superlogical.rex` macOS defaults (including `Workspace.terminalOptionKeyBehavior = leftActsAsAlt`, `Workspace.showsKeySequenceHints = true`, and `rex.client.remoteControl = true`). Run `dot init --only rex` to apply defaults, run `rex config check`, and reload a running Rex server. Relaunch Rex after defaults change.
@@ -103,6 +103,7 @@ Ghostty (`home/.config/ghostty/config`) is the single source of truth for colors
 | `Space e` / `Cmd+B` | File tree (`H` hidden, `I` ignored) |
 | `Space Space` | Find files |
 | `Space /` | Search text |
+| `Space sr` | Search and replace across project (`grug-far.nvim`) |
 | `Space ,` | Switch buffers |
 | `gd` / `gr` / `gi` / `gy` | LSP definition, references, implementations, type definition (`gd` follows links in Markdown) |
 | `K` / `Space rn` / `Space ca` | Hover docs, rename symbol, code action |
@@ -115,6 +116,7 @@ Ghostty (`home/.config/ghostty/config`) is the single source of truth for colors
 | `]c` / `[c`, `Space gs/gr/gp/gb` | Next / previous Git hunk, stage, reset, preview, blame (`gitsigns.nvim`) |
 | `Space gd` / `Space gh` | Open Git diff view / file history (`diffview.nvim`) |
 | `Space og` / `Space bd` | Open in Git forge / delete buffer (`snacks.nvim`) |
+| `Space u` | Toggle undo tree (`nvim.undotree`) |
 | `Space m` | Toggle Markdown rendering (`render-markdown.nvim`) |
 
 ## Add a dotfile

@@ -16,4 +16,14 @@ vim.diagnostic.config({
     float = { border = "rounded", source = true },
 })
 
+local ok_ui2, ui2 = pcall(require, "vim._core.ui2")
+if ok_ui2 then
+    ui2.enable()
+end
+
+if pcall(vim.cmd, "packadd nvim.undotree") then
+    vim.keymap.set("n", "<leader>u", "<Cmd>Undotree<CR>", { desc = "Undo tree" })
+end
+
+require("config.statusline")
 require("config.lazy")

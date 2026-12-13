@@ -98,7 +98,7 @@ __install_linux_neovim() {
     }
 
     hash -r
-    __print_success "Neovim installed ($(nvim --version | head -n 1))"
+    __print_success "Neovim installed ($("${HOME}/.local/bin/nvim" --version | head -n 1))"
 }
 
 __linux_tree_sitter_ready() {

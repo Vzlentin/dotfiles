@@ -23,8 +23,10 @@ return {
             vim.api.nvim_create_autocmd("User", {
                 pattern = "OilActionsPost",
                 callback = function(event)
-                    if event.data.actions.type == "move" then
-                        Snacks.rename.on_rename_file(event.data.actions.src_url, event.data.actions.dest_url)
+                    for _, action in ipairs((event.data and event.data.actions) or {}) do
+                        if action.type == "move" then
+                            Snacks.rename.on_rename_file(action.src_url, action.dest_url)
+                        end
                     end
                 end,
             })

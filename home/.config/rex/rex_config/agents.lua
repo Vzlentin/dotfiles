@@ -10,20 +10,23 @@ local M = {}
 -- Each entry: session_id, window_id, block_id, records.
 function M.list()
     local agents = {}
-    local listed = rex.call("session.list", {})
-    for _, sess in ipairs((listed and listed.sessions) or {}) do
-        local view = rex.call("session.view", { session_id = sess.session_id })
-        for _, win in ipairs((view and view.windows) or {}) do
+    local ok_list, listed = pcall(rex.call, "session.list", {})
+    if not ok_list or type(listed) ~= "table" then
+        return agents
+    end
+    for _, sess in ipairs(listed.sessions or {}) do
+        local ok_view, view = pcall(rex.call, "session.view", { session_id = sess.session_id })
+        for _, win in ipairs((ok_view and type(view) == "table" and view.windows) or {}) do
             for _, layer in ipairs(win.layers or {}) do
                 for _, block in ipairs(layer.blocks or {}) do
                     if block.creator_name == terminal then
-                        local status = rex.call("block.method", {
+                        local ok_status, status = pcall(rex.call, "block.method", {
                             session_id = sess.session_id,
                             block_id = block.block_id,
                             method = "program_status",
                             args = {},
                         })
-                        local records = (status and status.records) or {}
+                        local records = (ok_status and type(status) == "table" and status.records) or {}
                         if #records > 0 then
                             agents[#agents + 1] = {
                                 session_id = sess.session_id,

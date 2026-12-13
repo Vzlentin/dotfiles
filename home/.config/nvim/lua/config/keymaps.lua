@@ -33,8 +33,8 @@ vim.keymap.set("x", "<leader>p", '"_dP', { desc = "Paste without overwriting reg
 -- Diagnostics
 local function jump_diagnostic(count, severity)
     return function()
-        local ok = pcall(vim.diagnostic.jump, { count = count, severity = severity, float = false })
-        if ok then
+        local ok, diag = pcall(vim.diagnostic.jump, { count = count, severity = severity, float = false })
+        if ok and diag then
             vim.cmd("normal! zz")
         end
     end

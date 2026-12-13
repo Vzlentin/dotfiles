@@ -20,23 +20,25 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
+vim.api.nvim_create_autocmd("OptionSet", {
+    group = group,
+    pattern = "background",
+    callback = function()
+        if vim.g.colors_name == "terminal" then
+            vim.cmd("colorscheme terminal")
+        end
+    end,
+})
+
 vim.api.nvim_create_autocmd("TextYankPost", {
     group = group,
     callback = function()
         if vim.hl and vim.hl.hl_op then
             vim.hl.hl_op({ timeout = 200 })
-        else
+        elseif vim.hl and vim.hl.on_yank then
             vim.hl.on_yank({ timeout = 200 })
-        end
-    end,
-})
-
--- Reload buffers modified outside Neovim (for example by coding agents).
-vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
-    group = group,
-    callback = function()
-        if vim.o.buftype ~= "nofile" then
-            vim.cmd("checktime")
+        elseif vim.highlight and vim.highlight.on_yank then
+            vim.highlight.on_yank({ timeout = 200 })
         end
     end,
 })

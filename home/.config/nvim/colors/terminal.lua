@@ -1,7 +1,9 @@
--- Uses only terminal palette indexes 0-15, so the terminal theme sets every color.
--- Many themes make index 0 equal to the background, so no group uses it as one.
+-- Uses terminal palette indexes 0-15 so the terminal theme sets every accent color,
+-- plus one subtle grayscale surface index (238 dark / 254 light) for the statusline.
 vim.cmd("highlight clear")
 vim.g.colors_name = "terminal"
+
+local bar_bg = vim.o.background == "light" and 254 or 238
 
 local groups = {
     Comment = { ctermfg = 8, italic = true },
@@ -23,8 +25,26 @@ local groups = {
     Search = { ctermfg = 3, reverse = true },
     IncSearch = { ctermfg = 3, reverse = true, bold = true },
     CurSearch = { link = "IncSearch" },
-    StatusLine = { reverse = true },
-    StatusLineNC = { ctermfg = 8, underline = true },
+    StatusLine = { ctermbg = bar_bg },
+    StatusLineNC = { ctermfg = 8, ctermbg = bar_bg },
+    StatusLineDim = { ctermfg = 8, ctermbg = bar_bg },
+    StatusLineFile = { bold = true, ctermbg = bar_bg },
+    StatusLineGit = { ctermfg = 5, ctermbg = bar_bg },
+    StatusLineModified = { ctermfg = 3, bold = true, ctermbg = bar_bg },
+    StatusLineReadonly = { ctermfg = 1, bold = true, ctermbg = bar_bg },
+    StatusLineAdd = { ctermfg = 2, ctermbg = bar_bg },
+    StatusLineChange = { ctermfg = 3, ctermbg = bar_bg },
+    StatusLineDelete = { ctermfg = 1, ctermbg = bar_bg },
+    StatusLineDiagError = { ctermfg = 1, ctermbg = bar_bg },
+    StatusLineDiagWarn = { ctermfg = 3, ctermbg = bar_bg },
+    StatusLineDiagInfo = { ctermfg = 4, ctermbg = bar_bg },
+    StatusLineDiagHint = { ctermfg = 6, ctermbg = bar_bg },
+    StatusLineModeNormal = { ctermfg = 4, bold = true, reverse = true },
+    StatusLineModeInsert = { ctermfg = 2, bold = true, reverse = true },
+    StatusLineModeVisual = { ctermfg = 5, bold = true, reverse = true },
+    StatusLineModeReplace = { ctermfg = 1, bold = true, reverse = true },
+    StatusLineModeCommand = { ctermfg = 3, bold = true, reverse = true },
+    StatusLineModeTerminal = { ctermfg = 6, bold = true, reverse = true },
     Pmenu = {},
     PmenuSel = { reverse = true },
     PmenuThumb = { ctermbg = 8 },
@@ -68,6 +88,12 @@ local groups = {
     GitSignsAdd = { ctermfg = 2 },
     GitSignsChange = { ctermfg = 3 },
     GitSignsDelete = { ctermfg = 1 },
+
+    GrugFarInputLabel = { ctermfg = 4, bold = true },
+    GrugFarResultsPath = { ctermfg = 4, underline = true },
+    GrugFarResultsChangeIndicator = { link = "GitSignsChange" },
+    GrugFarResultsRemoveIndicator = { link = "GitSignsDelete" },
+    GrugFarResultsAddIndicator = { link = "GitSignsAdd" },
 
     DiffAdd = { ctermfg = 2, reverse = true },
     DiffChange = { ctermfg = 3, underline = true },

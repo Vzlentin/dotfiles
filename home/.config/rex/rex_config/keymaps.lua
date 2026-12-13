@@ -64,6 +64,7 @@ rex.bind(P .. "m", "pane.move_to_tab")
 -- Agents and floating panes
 rex.bind("ctrl+alt+h", "agent_previous")
 rex.bind("ctrl+alt+l", "agent_next")
+rex.bind("cmd+o", "focus_last_ping")
 rex.bind(P .. "o", "focus_last_ping")
 rex.bind(P .. "g", "floating_lazygit")
 rex.bind(P .. "t", "pane.new_floating")

@@ -35,16 +35,18 @@ vim.o.shell = "/bin/sh"
 vim.o.mouse = "a"
 -- Yanks go through the terminal (OSC 52) to the clipboard of the device in use.
 -- Pastes from outside come in with Cmd+V, so p reads the unnamed register.
-local osc52 = require("vim.ui.clipboard.osc52")
-local function paste_unnamed()
-    return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") }
+local ok_osc52, osc52 = pcall(require, "vim.ui.clipboard.osc52")
+if ok_osc52 then
+    local function paste_unnamed()
+        return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") }
+    end
+    vim.g.clipboard = {
+        name = "OSC 52",
+        copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
+        paste = { ["+"] = paste_unnamed, ["*"] = paste_unnamed },
+    }
+    vim.o.clipboard = "unnamedplus"
 end
-vim.g.clipboard = {
-    name = "OSC 52",
-    copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
-    paste = { ["+"] = paste_unnamed, ["*"] = paste_unnamed },
-}
-vim.o.clipboard = "unnamedplus"
 vim.o.list = true
 vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 -- Palette indexes instead of RGB, so colors come from the terminal theme.
