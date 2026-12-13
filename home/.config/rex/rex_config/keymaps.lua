@@ -48,9 +48,8 @@ rex.bind(P .. "shift+x", "client.tab.close")
 
 -- Panes
 for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
-    -- Rex for iOS has only the per-direction actions.
-    rex.bind(P .. key, "pane.focus." .. direction)
-    rex.bind(P .. "shift+" .. key, "pane.move." .. direction)
+    rex.bind(P .. key, "pane.focus", { direction = direction })
+    rex.bind(P .. "shift+" .. key, "pane.move", { direction = direction })
 end
 rex.bind(P .. "tab", "client.navigate.back")
 rex.bind(P .. "v", "pane.split", { direction = "right" })
