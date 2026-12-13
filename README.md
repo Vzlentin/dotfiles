@@ -92,7 +92,9 @@ Ghostty (`home/.config/ghostty/config`) is the single source of truth for colors
 
 ## Neovim
 
-`lazy.nvim` manages `nvim-treesitter`, `snacks.nvim`, `mini.icons`, `gitsigns.nvim`, `smart-splits.nvim` with `smart-splits-backend-rex`, `which-key.nvim`, `diffview.nvim`, `oil.nvim`, `render-markdown.nvim`, and `follow-md-links.nvim`, pinned in `home/.config/nvim/lazy-lock.json`. Colors use terminal palette indexes 0 to 15 to follow the terminal theme. Python files start `ruff server` when `ruff` is on `PATH`. Yanks go to the clipboard of the device in use through the terminal (OSC 52), on macOS, Linux, WSL, over SSH and in Rex on the iPad. To paste from outside Neovim, use `Cmd+V`: `p` reads Neovim's own register.
+`home/.config/nvim/init.lua` loads base settings from `lua/config/` and plugin specs from `lua/plugins/`, managed by `lazy.nvim` and pinned in `home/.config/nvim/lazy-lock.json`. Colors use terminal palette indexes 0 to 15 (`colors/terminal.lua`) to follow the terminal theme. Yanks go to the clipboard of the device in use through the terminal (OSC 52), on macOS, Linux, WSL, over SSH and in Rex on the iPad. To paste from outside Neovim, use `Cmd+V`: `p` reads Neovim's own register.
+
+`mason.nvim` and `mason-tool-installer.nvim` install language servers and formatters automatically: `ty` and `ruff` (Python), `vtsls`, `oxlint`, and `biome` (TypeScript and JavaScript), `rust_analyzer` with Clippy (Rust), `bashls`, `jsonls`, `yamlls` (with `schemastore.nvim`), `taplo` (TOML), and `lua_ls` (with `lazydev.nvim`). `blink.cmp` handles completion and signature help, `conform.nvim` formats on save (toggle with `:ConformDisable` / `:ConformEnable`), and `ts-error-translator.nvim` and `tsc.nvim` cover TypeScript diagnostics and type-checking. `cloak.nvim` masks secret values in `.env*` and `*.vars*` files.
 
 | Key | Action |
 | --- | --- |
@@ -102,11 +104,18 @@ Ghostty (`home/.config/ghostty/config`) is the single source of truth for colors
 | `Space Space` | Find files |
 | `Space /` | Search text |
 | `Space ,` | Switch buffers |
-| `Space g d` | Open Git diff view (`diffview.nvim`) |
-| `Space g h` | Open current file Git history (`diffview.nvim`) |
-| `Space f` | Format with Ruff |
+| `gd` / `gr` / `gi` / `gy` | LSP definition, references, implementations, type definition (`gd` follows links in Markdown) |
+| `K` / `Space rn` / `Space ca` | Hover docs, rename symbol, code action |
+| `Space ss` / `Space sS` | Document / workspace symbols |
+| `]d` / `[d`, `]e` / `[e` | Next / previous diagnostic or error |
+| `Space d` / `Space cd` / `Space cp` | Line diagnostics float, copy line diagnostics, copy relative file path |
+| `Space f` | Format buffer (`conform.nvim`) |
+| `Space ih` / `Space td` | Toggle inlay hints / diagnostics |
+| `Space tc` | Run project-wide `tsc --noEmit` (`tsc.nvim`) |
+| `]c` / `[c`, `Space gs/gr/gp/gb` | Next / previous Git hunk, stage, reset, preview, blame (`gitsigns.nvim`) |
+| `Space gd` / `Space gh` | Open Git diff view / file history (`diffview.nvim`) |
+| `Space og` / `Space bd` | Open in Git forge / delete buffer (`snacks.nvim`) |
 | `Space m` | Toggle Markdown rendering (`render-markdown.nvim`) |
-| `gd` | Follow Markdown link (`follow-md-links.nvim`) |
 
 ## Add a dotfile
 

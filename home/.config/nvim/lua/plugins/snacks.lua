@@ -1,0 +1,72 @@
+return {
+    {
+        "folke/snacks.nvim",
+        lazy = false,
+        priority = 1000,
+        opts = {
+            bigfile = { enabled = true },
+            bufdelete = { enabled = true },
+            explorer = { enabled = true },
+            gitbrowse = { enabled = true },
+            indent = { enabled = true },
+            input = { enabled = true },
+            notifier = { enabled = true, style = "compact" },
+            picker = {
+                enabled = true,
+                sources = { explorer = { hidden = true } },
+            },
+            rename = { enabled = true },
+            toggle = { enabled = true },
+            words = { enabled = true },
+        },
+        init = function()
+            vim.api.nvim_create_autocmd("User", {
+                pattern = "OilActionsPost",
+                callback = function(event)
+                    if event.data.actions.type == "move" then
+                        Snacks.rename.on_rename_file(event.data.actions.src_url, event.data.actions.dest_url)
+                    end
+                end,
+            })
+        end,
+        keys = {
+            { "<leader>e", function() Snacks.explorer() end, desc = "File tree" },
+            { "<D-b>", function() Snacks.explorer() end, desc = "File tree" },
+            { "<leader><space>", function() Snacks.picker.files() end, desc = "Find files" },
+            { "<leader>/", function() Snacks.picker.grep() end, desc = "Search text" },
+            { "<leader>,", function() Snacks.picker.buffers() end, desc = "Buffers" },
+            { "<leader>:", function() Snacks.picker.command_history() end, desc = "Command history" },
+            { "<leader>bd", function() Snacks.bufdelete() end, desc = "Delete buffer" },
+            { "<leader>og", function() Snacks.gitbrowse() end, mode = { "n", "v" }, desc = "Open in Git forge" },
+            { "<leader>nh", function() Snacks.notifier.show_history() end, desc = "Notification history" },
+            {
+                "<leader>ih",
+                function()
+                    Snacks.toggle.inlay_hints():toggle()
+                end,
+                desc = "Toggle inlay hints",
+            },
+            {
+                "<leader>td",
+                function()
+                    Snacks.toggle.diagnostics():toggle()
+                end,
+                desc = "Toggle diagnostics",
+            },
+            {
+                "<leader>tw",
+                function()
+                    Snacks.toggle.option("wrap", { name = "Wrap" }):toggle()
+                end,
+                desc = "Toggle line wrap",
+            },
+            {
+                "<leader>tr",
+                function()
+                    Snacks.toggle.option("relativenumber", { name = "Relative Numbers" }):toggle()
+                end,
+                desc = "Toggle relative numbers",
+            },
+        },
+    },
+}
