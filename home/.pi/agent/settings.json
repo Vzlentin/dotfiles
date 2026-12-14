@@ -2,8 +2,8 @@
   "lastChangelogVersion": "1.10.0",
   "theme": "system",
   "externalEditor": "nvim",
-  "defaultProvider": "google-ai-ultra",
-  "defaultModel": "gemini-4-neon",
+  "defaultProvider": "anthropic",
+  "defaultModel": "claude-opus-5-5",
   "defaultThinkingLevel": "medium",
   "subagentModel": "anthropic/claude-opus-5-5",
   "subagentThinkingLevel": "medium",
@@ -41,5 +41,4 @@
   "modelThinkingLevels": {
     "google-ai-ultra/gemini-4-neon": "medium"
   }
-
 }
