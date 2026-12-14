@@ -145,11 +145,12 @@ gh_issues() {
   jq -r --arg strip "${GHME_LOGIN_STRIP_REGEX:-}" "$gh_lib"'.issues.nodes[]? | [ref, .url, "updated \(.updatedAt[5:10]): \(.title)"] | @tsv' <<<"$1" | items
 }
 
-# The workflows of one repository whose last run since $since failed, for the branches that still exist.
+# The workflows of one repository whose last run since $since failed, for the branches that still exist. Dependabot
+# runs (event dynamic) are not the user's work and stay out.
 gh_failed_runs_of() {
   local repo="$1" branch encoded line
-  gh run list --repo "$repo" --user "$2" --created ">=$since" --limit 100 --json workflowName,headBranch,conclusion,createdAt,url |
-    jq -r --arg repo "${repo#*/}" 'group_by([.headBranch, .workflowName]) | map(max_by(.createdAt)) | .[] | select(.conclusion == "failure")
+  gh run list --repo "$repo" --user "$2" --created ">=$since" --limit 100 --json workflowName,headBranch,conclusion,createdAt,url,event |
+    jq -r --arg repo "${repo#*/}" 'map(select(.event != "dynamic")) | group_by([.headBranch, .workflowName]) | map(max_by(.createdAt)) | .[] | select(.conclusion == "failure")
       | [.headBranch, "\($repo) \(.headBranch)", .url, "\(.workflowName), \(.createdAt[5:10])"] | @tsv' |
     while IFS=$'\t' read -r branch line; do
       encoded="$(jq -rn --arg b "$branch" '$b|@uri')"
