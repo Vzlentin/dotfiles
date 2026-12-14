@@ -26,4 +26,5 @@ if pcall(vim.cmd, "packadd nvim.undotree") then
 end
 
 require("config.statusline")
+require("config.tabline")
 require("config.lazy")

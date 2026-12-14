@@ -12,10 +12,26 @@ return {
             },
         },
         keys = {
-            { "<C-h>", function() require("smart-splits").move_cursor_left() end, desc = "Navigate left (Vim/mux)" },
+            {
+                "<C-h>",
+                function()
+                    if not require("config.tabline").step(-1) then
+                        require("smart-splits").move_cursor_left()
+                    end
+                end,
+                desc = "Navigate left (tab/Vim/mux)",
+            },
             { "<C-j>", function() require("smart-splits").move_cursor_down() end, desc = "Navigate down (Vim/mux)" },
             { "<C-k>", function() require("smart-splits").move_cursor_up() end, desc = "Navigate up (Vim/mux)" },
-            { "<C-l>", function() require("smart-splits").move_cursor_right() end, desc = "Navigate right (Vim/mux)" },
+            {
+                "<C-l>",
+                function()
+                    if not require("config.tabline").step(1) then
+                        require("smart-splits").move_cursor_right()
+                    end
+                end,
+                desc = "Navigate right (tab/Vim/mux)",
+            },
         },
     },
 }

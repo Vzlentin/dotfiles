@@ -1,3 +1,29 @@
+local function focus_explorer()
+    local picker = Snacks.picker.get({ source = "explorer" })[1]
+    if not picker then
+        Snacks.explorer()
+        return
+    end
+    if picker:is_focused() then
+        local main = picker.main
+        if main and vim.api.nvim_win_is_valid(main) then
+            vim.api.nvim_set_current_win(main)
+            return
+        end
+        for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+            if vim.api.nvim_win_get_config(win).relative == "" then
+                local buf = vim.api.nvim_win_get_buf(win)
+                if vim.bo[buf].buftype == "" and vim.bo[buf].buflisted then
+                    vim.api.nvim_set_current_win(win)
+                    return
+                end
+            end
+        end
+    else
+        picker:focus()
+    end
+end
+
 return {
     {
         "folke/snacks.nvim",
@@ -13,7 +39,18 @@ return {
             notifier = { enabled = true, style = "compact" },
             picker = {
                 enabled = true,
-                sources = { explorer = { hidden = true } },
+                sources = {
+                    explorer = {
+                        hidden = true,
+                        win = {
+                            list = {
+                                keys = {
+                                    ["<Space>"] = "confirm",
+                                },
+                            },
+                        },
+                    },
+                },
             },
             rename = { enabled = true },
             toggle = { enabled = true },
@@ -32,8 +69,8 @@ return {
             })
         end,
         keys = {
-            { "<leader>e", function() Snacks.explorer() end, desc = "File tree" },
-            { "<D-b>", function() Snacks.explorer() end, desc = "File tree" },
+            { "<leader>e", focus_explorer, desc = "Focus file tree" },
+            { "<D-b>", function() Snacks.explorer() end, desc = "Toggle file tree" },
             { "<leader><space>", function() Snacks.picker.files() end, desc = "Find files" },
             { "<leader>/", function() Snacks.picker.grep() end, desc = "Search text" },
             { "<leader>,", function() Snacks.picker.buffers() end, desc = "Buffers" },
