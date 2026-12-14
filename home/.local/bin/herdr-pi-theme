@@ -25,7 +25,6 @@ const END = "# END herdr-pi-theme";
 const HERDR_FROM_PI = {
     accent: "accent",
     panel_bg: "toolPendingBg",
-    sidebar_bg: "toolPendingBg",
     active_row_bg: "selectedBg",
     selection_bg: "selectedBg",
     surface0: "toolPendingBg",
