@@ -1,0 +1,166 @@
+#!/usr/bin/env bash
+# Opens a command in a side pane or new tab in the active terminal multiplexer.
+# Contract: mux (side | tab) [--focus] -- <argv...>
+set -euo pipefail
+
+usage() {
+    printf 'Usage: mux (side | tab) [--focus] -- <argv...>\n' >&2
+    exit 1
+}
+
+die() {
+    printf '%s\n' "$1" >&2
+    exit 1
+}
+
+[ $# -ge 3 ] || usage
+
+placement=$1
+shift
+case "$placement" in
+    side | tab) ;;
+    *) usage ;;
+esac
+
+focus=false
+if [ "${1:-}" = "--focus" ]; then
+    focus=true
+    shift
+fi
+
+[ "${1:-}" = "--" ] || usage
+shift
+[ $# -ge 1 ] || usage
+
+# Quotes argv as `exec ...` safely for both POSIX shells and Fish (Fish interprets \' and \\ inside '...').
+shell_quote_exec() {
+    local cmd="exec"
+    local word out ch i len
+    for word in "$@"; do
+        out="'"
+        len=${#word}
+        for (( i = 0; i < len; i++ )); do
+            ch=${word:i:1}
+            case "$ch" in
+                "'") out+="'\\''" ;;
+                "\\") out+="'\\\\'" ;;
+                *) out+="$ch" ;;
+            esac
+        done
+        out+="'"
+        cmd+=" $out"
+    done
+    printf '%s' "$cmd"
+}
+
+require_jq() {
+    command -v jq >/dev/null 2>&1 || die "jq is required"
+}
+
+place_tmux() {
+    local args=()
+    if [ "$placement" = "side" ]; then
+        args=(split-window -h)
+    else
+        args=(new-window)
+    fi
+    if [ "$focus" = false ]; then
+        args+=(-d)
+    fi
+    if [ "$placement" = "side" ] && [ -n "${TMUX_PANE:-}" ]; then
+        args+=(-t "$TMUX_PANE")
+    fi
+    args+=(-c "$PWD")
+
+    # tmux passes a single command arg to `sh -c`; wrap it so argv always runs directly.
+    if [ $# -eq 1 ]; then
+        exec tmux "${args[@]}" -- env -- "$1"
+    fi
+    exec tmux "${args[@]}" -- "$@"
+}
+
+place_rex() {
+    if [ "$placement" = "side" ]; then
+        exec rex split -b "$REX_BLOCK" "--focus=$focus" -c "$PWD" -- "$@"
+    fi
+    exec rex run "--focus=$focus" -c "$PWD" -- "$@"
+}
+
+place_hc() {
+    require_jq
+    local output space tab flags=()
+    output=$(hc get --json "$HC_TERMINAL_ID")
+
+    if ! jq -e '.labels | type == "object"' >/dev/null 2>&1 <<<"$output"; then
+        die "hc get gave no labels: $(printf '%s' "$output" | tr -d '\r\n')"
+    fi
+
+    space=$(jq -r '.labels["herdr.space"] // empty' <<<"$output")
+    [ -n "$space" ] || die "The hc terminal $HC_TERMINAL_ID has no herdr.space label"
+    flags=(--label "herdr.space=$space")
+
+    if [ "$placement" = "side" ]; then
+        tab=$(jq -r '.labels["herdr.tab"] // empty' <<<"$output")
+        [ -n "$tab" ] || die "The hc terminal $HC_TERMINAL_ID has no herdr.tab label"
+        flags+=(--label "herdr.tab=$tab")
+    fi
+
+    # hc cannot move focus to a terminal, so --focus is a no-op.
+    exec hc run --bg --rm --no-parent --cwd "$PWD" "${flags[@]}" -- "$@"
+}
+
+place_herdr() {
+    require_jq
+    local output pane tab cmd focus_flag
+    local args=()
+
+    if [ "$focus" = true ]; then
+        focus_flag="--focus"
+    else
+        focus_flag="--no-focus"
+    fi
+
+    if [ "$placement" = "side" ]; then
+        args=(pane split)
+        if [ -n "${HERDR_PANE_ID:-}" ]; then
+            args+=("$HERDR_PANE_ID")
+        fi
+        args+=(--direction right --cwd "$PWD" "$focus_flag")
+        output=$(herdr "${args[@]}")
+        pane=$(jq -r '.result.pane.pane_id // empty' <<<"$output" 2>/dev/null || true)
+        [ -n "$pane" ] || die "herdr pane split gave no pane ID: $(printf '%s' "$output" | tr -d '\r\n')"
+        tab=""
+    else
+        args=(tab create)
+        if [ -n "${HERDR_WORKSPACE_ID:-}" ]; then
+            args+=(--workspace "$HERDR_WORKSPACE_ID")
+        fi
+        args+=(--cwd "$PWD" "$focus_flag")
+        output=$(herdr "${args[@]}")
+        pane=$(jq -r '.result.root_pane.pane_id // empty' <<<"$output" 2>/dev/null || true)
+        [ -n "$pane" ] || die "herdr tab create gave no pane ID: $(printf '%s' "$output" | tr -d '\r\n')"
+        tab=$(jq -r '.result.tab.tab_id // empty' <<<"$output" 2>/dev/null || true)
+    fi
+
+    cmd=$(shell_quote_exec "$@")
+    if ! herdr pane run "$pane" "$cmd" >/dev/null; then
+        if [ -n "$tab" ]; then
+            herdr tab close "$tab" >/dev/null 2>&1 || true
+        else
+            herdr pane close "$pane" >/dev/null 2>&1 || true
+        fi
+        exit 1
+    fi
+}
+
+if [ -n "${TMUX:-}" ]; then
+    place_tmux "$@"
+elif [ -n "${REX_BLOCK:-}" ]; then
+    place_rex "$@"
+elif [ -n "${HC_TERMINAL_ID:-}" ]; then
+    place_hc "$@"
+elif [ -n "${HERDR_ENV:-}" ]; then
+    place_herdr "$@"
+else
+    die "No multiplexer is known"
+fi

@@ -3,14 +3,15 @@
  * the focus there. Pi keeps the prompt and clears the box. When the editor exits with 0, the edited text goes in the
  * box. When the editor fails or the pane closes, the kept prompt goes back in the box. A second `ctrl+shift+g` while
  * the pane is open opens no pane: it ends the wait and puts the kept prompt back, so a pane that wrote no code, such as
- * one killed with `kill -9`, does not hold the prompt. The files stay for an editor that is still open. `harness place`
- * opens the pane, so it follows `MULTIPLEXER`.
+ * one killed with `kill -9`, does not hold the prompt. The files stay for an editor that is still open. `MULTIPLEXER`,
+ * or `harness place` when unset, opens the pane.
  */
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { placePane } from "./lib/pane.ts";
 
 /** The time between two reads of the status file, in milliseconds. */
 const POLL_MS = 150;
@@ -122,10 +123,8 @@ async function editInPane(
 	try {
 		await writeFile(promptFile, stash);
 		ctx.ui.setEditorText("");
-		const argv = wrapperArgv(promptFile, statusFile);
-		const placed = await pi.exec("harness", ["place", "side", "--focus", "--", ...argv], { cwd: ctx.cwd });
-
-		if (placed.code !== 0) throw new Error(placed.stderr.trim() || `harness place exited with ${placed.code}`);
+		const argv = ["sh", "-c", WRAPPER, "sideprompt", promptFile, statusFile];
+		await placePane(pi, "side", argv, { cwd: ctx.cwd, focus: true, env: ["VISUAL", "EDITOR"] });
 
 		const code = await waitForStatus(statusFile, edit.controller.signal);
 
@@ -138,13 +137,6 @@ async function editInPane(
 	}
 
 	return edit.end === undefined ? outcome : { end: edit.end };
-}
-
-/** The argv of the pane: the wrapper with the prompt and status files, after the `envPrefix` of `VISUAL` and `EDITOR`. */
-function wrapperArgv(promptFile: string, statusFile: string): string[] {
-	const prefix = envPrefix(["VISUAL", "EDITOR"]);
-
-	return [...prefix, "sh", "-c", WRAPPER, "sideprompt", promptFile, statusFile];
 }
 
 /**
@@ -168,15 +160,4 @@ async function readStatus(file: string): Promise<string | undefined> {
 		if (error instanceof Error && "code" in error && error.code === "ENOENT") return undefined;
 		throw error;
 	}
-}
-
-/** The words that give a placed program each of `names` that is set here: `env` and `NAME=value`, or no word. */
-function envPrefix(names: readonly string[]): string[] {
-	const assignments = names.flatMap((name) => {
-		const value = process.env[name];
-
-		return value ? [`${name}=${value}`] : [];
-	});
-
-	return assignments.length > 0 ? ["env", ...assignments] : [];
 }

@@ -1,9 +1,10 @@
 /**
  * `/retrofork [<prompt>]`: forks this session into a new Pi in a pane beside it, where the retro skill runs, with the
- * prompt as its focus. The focus stays in this pane. `harness place` opens the pane, so it follows `MULTIPLEXER`.
+ * prompt as its focus. The focus stays in this pane. `MULTIPLEXER`, or `harness place` when unset, opens the pane.
  */
 import { existsSync, statSync } from "node:fs";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { placePane } from "./lib/pane.ts";
 
 /** The message that starts the retro in the fork. */
 const RETRO = "/skill:retro";
@@ -28,24 +29,14 @@ async function retrofork(pi: ExtensionAPI, args: string, ctx: ExtensionContext):
 
 	const prompt = args.trim();
 	const message = prompt === "" ? RETRO : `${RETRO} ${prompt}`;
-	// The `envPrefix` of `PI_CODING_AGENT_DIR` lets the fork find the same sessions and settings.
-	const prefix = envPrefix(["PI_CODING_AGENT_DIR"]);
-	const argv = [...prefix, ...piCommand(), "--fork", file, message];
+	const argv = [...piCommand(), "--fork", file, message];
 
-	const placed = await pi.exec("harness", ["place", "side", "--", ...argv], { cwd: ctx.cwd });
-
-	if (placed.code !== 0) ctx.ui.notify(`/retrofork: ${placed.stderr.trim() || `harness place exited with ${placed.code}`}`, "error");
-}
-
-/** The words that give a placed program each of `names` that is set here: `env` and `NAME=value`, or no word. */
-function envPrefix(names: readonly string[]): string[] {
-	const assignments = names.flatMap((name) => {
-		const value = process.env[name];
-
-		return value ? [`${name}=${value}`] : [];
-	});
-
-	return assignments.length > 0 ? ["env", ...assignments] : [];
+	try {
+		// Pass `PI_CODING_AGENT_DIR` so the fork finds the same sessions and settings.
+		await placePane(pi, "side", argv, { cwd: ctx.cwd, env: ["PI_CODING_AGENT_DIR"] });
+	} catch (error) {
+		ctx.ui.notify(`/retrofork: ${error instanceof Error ? error.message : String(error)}`, "error");
+	}
 }
 
 /** The words that start this Pi: its Node and its script, or its binary alone when Pi runs without a script. */

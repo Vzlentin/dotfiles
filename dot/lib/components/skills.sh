@@ -9,6 +9,7 @@ __wanted_skills() {
     printf '%s %s\n' "Vzlentin/skills" "artifacts"
     printf '%s %s\n' "Vzlentin/skills" "writing-pr"
     printf '%s %s\n' "Vzlentin/skills" "chief-of-staff"
+    printf '%s %s\n' "Vzlentin/skills" "multiplexer"
     printf '%s %s\n' "mattpocock/skills" "handoff"
     printf '%s %s\n' "mitsuhiko/agent-stuff" "librarian"
     printf '%s %s\n' "AVGVSTVS96/better-github-skill" "better-github-skill"

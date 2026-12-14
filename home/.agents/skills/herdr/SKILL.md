@@ -1,6 +1,7 @@
 ---
 name: herdr
-description: "Control Herdr (hc and herdr), a terminal multiplexer for coding agents. Use only when the user explicitly mentions Herdr or hc, or asks to inspect or control another Herdr terminal, pane, or agent inside a Herdr session (HC_TERMINAL_ID or HERDR_ENV set). Do not use for Rex sessions or merely because a task could benefit from a background terminal, delegation, or parallel work."
+disable-model-invocation: true
+description: "Control Herdr (hc and herdr), a terminal multiplexer for coding agents. Invoked explicitly by the user or referenced by the multiplexer skill."
 ---
 
 # Herdr (`hc`)

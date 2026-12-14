@@ -2,6 +2,9 @@ set -g fish_greeting
 
 set -q EDITOR; or set -gx EDITOR nvim
 set -q VISUAL; or set -gx VISUAL $EDITOR
+if not set -q MULTIPLEXER; and test -n "$TMUX$REX_BLOCK$HC_TERMINAL_ID$HERDR_ENV"
+    set -gx MULTIPLEXER mux
+end
 
 # Rex puts its server's rex CLI first on PATH, but startup files reorder PATH.
 # Keep it first so rex matches the running server (must stay last).
