@@ -36,7 +36,7 @@ GNU Stow links `home/` into `$HOME`. Shared directories (`.config`, `.config/git
 | `~/.config/fish/` | Fish configuration (`config.fish`, `conf.d/`, `functions/`) |
 | `~/.config/rex/` | Rex Lua entrypoint (`init.lua`), modules (`rex_config/`), and `macos-defaults.conf` |
 | `~/.config/` | bat, Ghostty, Git, Herdr, Neovim, Starship, Workflows |
-| `~/.local/bin/` | Helper scripts (`dot`, `ghme`, `herdr-pi-theme`, `build-stack-locally.sh`) |
+| `~/.local/bin/` | Helper scripts (`dot`, `ghme`, `theme-sync`, `build-stack-locally.sh`) |
 | `~/.pi/agent/` | Pi settings, keybindings, prompts, and local extensions |
 | `~/.agents/skills/` | Shared agent skills |
 | `~/AGENTS.md` | Personal agent rules loaded in every directory under `$HOME` |
@@ -88,11 +88,11 @@ Herdr reports Pi state through its own extension. `herdr integration install pi`
 
 `home/.agents/skills/` holds private [Agent Skills](https://agentskills.io/) and local forks. The `skills` component installs public skills with `npx skills` (`show-me`, `artifacts`, `writing-pr`, `chief-of-staff`, and `dia` on macOS from [Vzlentin/skills](https://github.com/Vzlentin/skills), plus `handoff`, `librarian`, and `better-github-skill`). Existing skills in `~/.agents/skills/` stay untouched. Use `/skill:<name>` to load a skill explicitly.
 
-Ghostty (`home/.config/ghostty/config`) is the single source of truth for colors, with `light:desert-light,dark:desert-dark` under `home/.config/ghostty/themes/`. Pi (`theme = "system"`), Neovim (`terminal.lua`), Bat (`--theme=ansi`), and Starship follow the terminal palette automatically. After a Ghostty theme change, run `herdr-pi-theme` to update Herdr's custom themes and mirror both themes into Rex on macOS.
+The Ghostty theme files are the single source of truth for colors: `theme = light:desert-light,dark:desert-dark` in `home/.config/ghostty/config`, with the themes under `home/.config/ghostty/themes/`. Pi (`theme = "system"`), Bat (`--theme=ansi`), and Starship follow the terminal palette. `theme-sync` copies the themes to the tools that need them: Herdr's custom themes (Pi `system` colors), Neovim's `lua/theme_colors.lua`, a Windows Terminal fragment on WSL that sets the schemes on every profile, and Rex on macOS. `dot init` and `dot update` run it (component `theme`). After a theme change, run `theme-sync` and commit the generated files.
 
 ## Neovim
 
-`home/.config/nvim/init.lua` loads base settings from `lua/config/` and plugin specs from `lua/plugins/`, managed by `lazy.nvim` and pinned in `home/.config/nvim/lazy-lock.json`. Colors use terminal palette indexes 0 to 15 (`colors/terminal.lua`) to follow the terminal theme. Yanks go to the clipboard of the device in use through the terminal (OSC 52), on macOS, Linux, WSL, over SSH and in Rex on the iPad. To paste from outside Neovim, use `Cmd+V`: `p` reads Neovim's own register.
+`home/.config/nvim/init.lua` loads base settings from `lua/config/` and plugin specs from `lua/plugins/`, managed by `lazy.nvim` and pinned in `home/.config/nvim/lazy-lock.json`. `colors/theme.lua` uses RGB colors from the dotfiles theme (`lua/theme_colors.lua`, written by `theme-sync`), so its bars and panels match Herdr. The terminal picks light or dark through `background`. Yanks go to the clipboard of the device in use through the terminal (OSC 52), on macOS, Linux, WSL, over SSH and in Rex on the iPad. To paste from outside Neovim, use `Cmd+V`: `p` reads Neovim's own register.
 
 `mason.nvim` and `mason-tool-installer.nvim` install language servers and formatters automatically: `ty` and `ruff` (Python), `vtsls`, `oxlint`, and `biome` (TypeScript and JavaScript), `rust_analyzer` with Clippy (Rust), `bashls`, `jsonls`, `yamlls` (with `schemastore.nvim`), `taplo` (TOML), and `lua_ls` (with `lazydev.nvim`). `blink.cmp` handles completion and signature help, `conform.nvim` formats on save (toggle with `:ConformDisable` / `:ConformEnable`), and `ts-error-translator.nvim` and `tsc.nvim` cover TypeScript diagnostics and type-checking. `cloak.nvim` masks secret values in `.env*` and `*.vars*` files.
 

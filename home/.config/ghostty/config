@@ -8,7 +8,7 @@ macos-option-as-alt = true
 keybind = alt+arrow_left=unbind
 keybind = alt+arrow_right=unbind
 
-# Single source of truth for colors. Pi (theme = system), Neovim (terminal.lua),
-# Bat (--theme=ansi), and Starship follow this palette. Run `herdr-pi-theme` after
-# changing a theme to sync Herdr and Rex.
+# Single source of truth for colors. Pi (theme = system), Bat (--theme=ansi), and
+# Starship follow this palette. Run `theme-sync` after changing a theme to sync
+# Herdr, Neovim, Windows Terminal, and Rex.
 theme = light:desert-light,dark:desert-dark

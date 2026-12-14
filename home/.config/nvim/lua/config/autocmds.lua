@@ -24,8 +24,8 @@ vim.api.nvim_create_autocmd("OptionSet", {
     group = group,
     pattern = "background",
     callback = function()
-        if vim.g.colors_name == "terminal" then
-            vim.cmd("colorscheme terminal")
+        if vim.g.colors_name == "theme" then
+            vim.cmd("colorscheme theme")
         end
     end,
 })

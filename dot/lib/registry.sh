@@ -6,6 +6,7 @@ DOT_COMPONENT_ORDER=(
     stow
     rex
     node_tools
+    theme
     python_tools
     skills
     orda

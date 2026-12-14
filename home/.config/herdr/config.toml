@@ -121,9 +121,9 @@ auto_switch = true
 light_name = "terminal"
 dark_name = "terminal"
 
-# herdr-pi-theme writes Pi's `system` colors for the Ghostty theme here.
-# BEGIN herdr-pi-theme
-# Generated from Pi 1.8.0 `system` colors for Ghostty `light:desert-light,dark:desert-dark`. Run herdr-pi-theme to update.
+# theme-sync writes Pi's `system` colors for the Ghostty theme here.
+# BEGIN theme-sync
+# Generated from Pi `system` colors for Ghostty `light:desert-light, dark:desert-dark`. Run theme-sync to update.
 [theme.custom.light]
 accent = "#845b34"
 panel_bg = "#e1dedb"
@@ -163,7 +163,7 @@ red = "#e9877f"
 blue = "#d39051"
 teal = "#4dc174"
 peach = "#a2af5f"
-# END herdr-pi-theme
+# END theme-sync
 
 [update]
 channel = "stable"

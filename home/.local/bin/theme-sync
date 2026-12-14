@@ -1,25 +1,28 @@
 #!/usr/bin/env node
-// Sync Ghostty's theme(s) into Herdr (using Pi's `system` color generator) and Rex (on macOS).
+// Sync the dotfiles color theme into every tool that cannot read it from the terminal.
 //
-// Ghostty is the single source of truth (`theme = Name` or `theme = light:A,dark:B`).
-// - Herdr: Pi builds its `system` theme from the terminal's colors; Herdr's `terminal` theme only
-//   uses ANSI names. This script runs Pi's own generator on Ghostty's light and dark themes, writes
-//   `[theme.custom.light]` and `[theme.custom.dark]` (or `[theme.custom]`) between the markers in
-//   Herdr's config.toml, and reloads Herdr when running.
-// - Rex (macOS): mirrors the same Ghostty light/dark palette into `com.superlogical.rex` custom
-//   themes and points `Workspace.lightThemeID` / `Workspace.darkThemeID` at them.
+// The source is Ghostty's config (`theme = Name` or `theme = light:A,dark:B`) and the theme
+// files in ~/.config/ghostty/themes. The script reads these files and does not need Ghostty.
+// - Herdr: Herdr's `terminal` theme only uses ANSI names. The script runs Pi's `system` color
+//   generator on the light and dark themes, writes `[theme.custom.light]` and `[theme.custom.dark]`
+//   (or `[theme.custom]`) between the markers in Herdr's config.toml, and reloads Herdr.
+// - Neovim: writes the palette and the Pi `system` surface colors to nvim/lua/theme_colors.lua,
+//   which colors/theme.lua reads.
+// - Windows Terminal (WSL): writes a fragment with the color schemes and sets them on every profile.
+// - Rex (macOS): mirrors the light/dark palette into `com.superlogical.rex` custom themes and
+//   points `Workspace.lightThemeID` / `Workspace.darkThemeID` at them.
 //
-// Run this script again after you change a Ghostty theme.
+// Run this script again after you change a theme. `dot init` and `dot update` run it.
 
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const BEGIN = "# BEGIN herdr-pi-theme";
-const END = "# END herdr-pi-theme";
+const BEGIN = "# BEGIN theme-sync";
+const END = "# END theme-sync";
 
 // Herdr palette slot -> Pi system theme token. An empty Pi token means the terminal's own color.
 const HERDR_FROM_PI = {
@@ -43,14 +46,57 @@ const HERDR_FROM_PI = {
     peach: "syntaxString",
 };
 
+// Pi system theme tokens that Neovim uses for surfaces and subtle text.
+const NVIM_PI_TOKENS = [
+    "toolPendingBg",
+    "toolSuccessBg",
+    "toolErrorBg",
+    "selectedBg",
+    "searchMatchBg",
+    "scrollbarTrack",
+    "scrollbarThumb",
+    "borderMuted",
+    "dim",
+    "muted",
+];
+
+// Windows Terminal scheme keys, in ANSI palette order.
+const WT_ANSI_KEYS = [
+    "black", "red", "green", "yellow", "blue", "purple", "cyan", "white",
+    "brightBlack", "brightRed", "brightGreen", "brightYellow", "brightBlue", "brightPurple", "brightCyan", "brightWhite",
+];
+
+const WT_SETTINGS_FILES = [
+    "Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json",
+    "Packages/Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe/LocalState/settings.json",
+    "Microsoft/Windows Terminal/settings.json",
+];
+
 const configHome = process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config");
-const ghosttyBin = findGhosttyBinary();
-const ghosttyThemes = resolveGhosttyThemes(ghosttyBin, configHome);
+const themes = resolveGhosttyThemes(configHome);
+const variants = themeVariants(themes);
+const pi = await loadPiSystemTheme();
 
 if (process.platform === "darwin") {
-    syncRex(ghosttyThemes);
+    syncRex(themes);
 }
-await syncHerdr(configHome, ghosttyThemes);
+if (isWsl()) {
+    syncWindowsTerminal(variants);
+}
+if (pi) {
+    syncHerdr(configHome, variants, pi);
+    syncNvim(configHome, variants, pi);
+} else {
+    console.error("Skipping Herdr and Neovim theme sync: Pi is not installed.");
+}
+
+// [appearance, theme] pairs: light and dark, or the single theme under its own appearance.
+function themeVariants(themes) {
+    if (themes.light && themes.dark) {
+        return [["light", themes.light], ["dark", themes.dark]];
+    }
+    return [[isLightColor(themes.single.background) ? "light" : "dark", themes.single]];
+}
 
 async function loadPiSystemTheme() {
     const piDir = process.env.PI_INSTALL_DIR ?? join(homedir(), ".pi/agent/install");
@@ -79,40 +125,38 @@ async function loadPiSystemTheme() {
     return { piVersion, generateSystemThemeColors: mod.generateSystemThemeColors };
 }
 
-async function syncHerdr(configHome, themes) {
+function piColors(pi, theme, tokens) {
+    const generated = pi.generateSystemThemeColors(theme).colors;
+    return Object.fromEntries(
+        tokens.map((token) => {
+            const color = generated[token];
+            if (color === undefined) throw new Error(`Pi ${pi.piVersion} has no "${token}" token`);
+            return [token, color];
+        }),
+    );
+}
+
+function describe(variants) {
+    return variants.length === 2
+        ? `light:${variants[0][1].name}, dark:${variants[1][1].name}`
+        : variants[0][1].name;
+}
+
+function syncHerdr(configHome, variants, pi) {
     const herdrConfigLink = join(configHome, "herdr/config.toml");
     if (!existsSync(herdrConfigLink)) return;
-
-    const pi = await loadPiSystemTheme();
-    if (!pi) {
-        console.error("Skipping Herdr theme sync: Pi is not installed.");
-        return;
-    }
-    const { piVersion, generateSystemThemeColors } = pi;
     const herdrConfigPath = realpathSync(herdrConfigLink);
 
-    const blocks = [];
-    if (themes.light && themes.dark) {
-        const lightTheme = generateSystemThemeColors(themes.light);
-        const darkTheme = generateSystemThemeColors(themes.dark);
-        blocks.push(
-            BEGIN,
-            `# Generated from Pi ${piVersion} \`system\` colors for Ghostty \`light:${themes.light.name},dark:${themes.dark.name}\`. Run herdr-pi-theme to update.`,
-            ...formatHerdrSection("[theme.custom.light]", lightTheme, piVersion),
-            "",
-            ...formatHerdrSection("[theme.custom.dark]", darkTheme, piVersion),
-            END,
-        );
-    } else {
-        const single = themes.single ?? themes.dark ?? themes.light;
-        const generated = generateSystemThemeColors(single);
-        blocks.push(
-            BEGIN,
-            `# Generated from Pi ${piVersion} \`system\` colors for Ghostty \`${single.name}\`. Run herdr-pi-theme to update.`,
-            ...formatHerdrSection("[theme.custom]", generated, piVersion),
-            END,
-        );
-    }
+    const tokens = Object.values(HERDR_FROM_PI);
+    const sections = variants.length === 2
+        ? variants.map(([appearance, theme]) => formatHerdrSection(`[theme.custom.${appearance}]`, piColors(pi, theme, tokens)))
+        : [formatHerdrSection("[theme.custom]", piColors(pi, variants[0][1], tokens))];
+    const block = [
+        BEGIN,
+        `# Generated from Pi \`system\` colors for Ghostty \`${describe(variants)}\`. Run theme-sync to update.`,
+        sections.map((lines) => lines.join("\n")).join("\n\n"),
+        END,
+    ].join("\n");
 
     const config = readFileSync(herdrConfigPath, "utf8");
     const start = config.indexOf(BEGIN);
@@ -120,21 +164,7 @@ async function syncHerdr(configHome, themes) {
     if (start < 0 || end < start) {
         throw new Error(`${herdrConfigPath} needs a "${BEGIN}" ... "${END}" block after [theme]`);
     }
-    const updated = config.slice(0, start) + blocks.join("\n") + config.slice(end + END.length);
-    if (updated !== config) {
-        const tmpPath = join(dirname(herdrConfigPath), `.config.toml.${process.pid}.${randomUUID()}.tmp`);
-        try {
-            writeFileSync(tmpPath, updated);
-            renameSync(tmpPath, herdrConfigPath);
-        } catch (error) {
-            try {
-                unlinkSync(tmpPath);
-            } catch {
-                // Ignore cleanup failure when reporting the original write error.
-            }
-            throw error;
-        }
-    }
+    writeFileAtomic(herdrConfigPath, config.slice(0, start) + block + config.slice(end + END.length));
 
     try {
         execFileSync("herdr", ["server", "reload-config"], { stdio: "pipe" });
@@ -144,24 +174,127 @@ async function syncHerdr(configHome, themes) {
             throw error;
         }
     }
-
-    if (themes.light && themes.dark) {
-        console.log(`Herdr uses Pi system colors for Ghostty light:${themes.light.name}, dark:${themes.dark.name}.`);
-    } else {
-        const single = themes.single ?? themes.dark ?? themes.light;
-        console.log(`Herdr uses Pi system colors for Ghostty ${single.name}.`);
-    }
+    console.log(`Herdr uses Pi system colors for ${describe(variants)}.`);
 }
 
-function formatHerdrSection(header, theme, piVersion) {
-    return [
-        header,
-        ...Object.entries(HERDR_FROM_PI).map(([slot, token]) => {
-            const color = theme.colors[token];
-            if (color === undefined) throw new Error(`Pi ${piVersion} has no "${token}" token`);
-            return `${slot} = "${color || "reset"}"`;
-        }),
+function formatHerdrSection(header, colors) {
+    return [header, ...Object.entries(HERDR_FROM_PI).map(([slot, token]) => `${slot} = "${colors[token] || "reset"}"`)];
+}
+
+function syncNvim(configHome, variants, pi) {
+    const luaDir = join(configHome, "nvim/lua");
+    if (!existsSync(luaDir)) return;
+
+    // A single theme serves both values of 'background'.
+    const entries = variants.length === 2
+        ? variants
+        : [["light", variants[0][1]], ["dark", variants[0][1]]];
+    const lines = [
+        `-- Generated by theme-sync from Pi \`system\` colors for Ghostty \`${describe(variants)}\`.`,
+        "-- Run theme-sync to update.",
+        "return {",
     ];
+    for (const [appearance, theme] of entries) {
+        const foreground = toHex(theme.foreground);
+        lines.push(`    ${appearance} = {`);
+        lines.push(`        name = "${theme.name}",`);
+        lines.push(`        background = "${toHex(theme.background)}",`);
+        lines.push(`        foreground = "${foreground}",`);
+        lines.push(`        palette = { ${theme.palette.map((color, index) => `[${index}] = "${toHex(color)}"`).join(", ")} },`);
+        for (const [token, color] of Object.entries(piColors(pi, theme, NVIM_PI_TOKENS))) {
+            lines.push(`        ${token} = "${color || foreground}",`);
+        }
+        lines.push("    },");
+    }
+    lines.push("}", "");
+
+    const target = join(realpathSync(luaDir), "theme_colors.lua");
+    writeFileAtomic(target, lines.join("\n"));
+    console.log(`Neovim uses ${describe(variants)} (${target}).`);
+}
+
+function isWsl() {
+    if (process.platform !== "linux") return false;
+    if (process.env.WSL_DISTRO_NAME) return true;
+    return existsSync("/proc/version") && /microsoft|wsl/i.test(readFileSync("/proc/version", "utf8"));
+}
+
+function windowsLocalAppData() {
+    const windowsPath = execFileSync("cmd.exe", ["/c", "echo %LOCALAPPDATA%"], {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+        cwd: "/mnt/c",
+    }).trim();
+    return execFileSync("wslpath", ["-u", windowsPath], { encoding: "utf8" }).trim();
+}
+
+// Windows Terminal reads fragments in addition to settings.json, so the user's settings stay untouched.
+function syncWindowsTerminal(variants) {
+    let localAppData;
+    try {
+        localAppData = windowsLocalAppData();
+    } catch {
+        console.error("Skipping Windows Terminal theme sync: cmd.exe or wslpath is not available.");
+        return;
+    }
+
+    const guids = new Set();
+    for (const relative of WT_SETTINGS_FILES) {
+        const path = join(localAppData, relative);
+        if (!existsSync(path)) continue;
+        let settings;
+        try {
+            settings = JSON.parse(readFileSync(path, "utf8"));
+        } catch (error) {
+            throw new Error(`Cannot parse Windows Terminal settings ${path}: ${error.message}`);
+        }
+        for (const profile of settings.profiles?.list ?? settings.profiles ?? []) {
+            if (profile.guid) guids.add(profile.guid);
+        }
+    }
+    if (guids.size === 0) {
+        console.error("Skipping Windows Terminal theme sync: no Windows Terminal settings found.");
+        return;
+    }
+
+    const colorScheme = variants.length === 2
+        ? Object.fromEntries(variants.map(([appearance, theme]) => [appearance, theme.name]))
+        : variants[0][1].name;
+    const fragment = {
+        schemes: variants.map(([, theme]) => toWindowsTerminalScheme(theme)),
+        profiles: [...guids].map((guid) => ({ updates: guid, colorScheme })),
+    };
+    const target = join(localAppData, "Microsoft/Windows Terminal/Fragments/dotfiles/theme.json");
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileAtomic(target, `${JSON.stringify(fragment, null, 4)}\n`);
+    console.log(`Windows Terminal uses ${describe(variants)} on ${guids.size} profiles. Open a new window to apply it.`);
+}
+
+function toWindowsTerminalScheme(theme) {
+    return {
+        name: theme.name,
+        background: toHex(theme.background),
+        foreground: toHex(theme.foreground),
+        cursorColor: toHex(theme.cursor),
+        selectionBackground: toHex(theme.selectionBackground),
+        ...Object.fromEntries(WT_ANSI_KEYS.map((key, index) => [key, toHex(theme.palette[index])])),
+    };
+}
+
+function writeFileAtomic(path, content) {
+    if (existsSync(path) && readFileSync(path, "utf8") === content) return;
+    const tmpPath = join(dirname(path), `.${randomUUID()}.tmp`);
+    try {
+        writeFileSync(tmpPath, content);
+        renameSync(tmpPath, path);
+    } catch (error) {
+        try {
+            unlinkSync(tmpPath);
+        } catch {
+            // Ignore cleanup failure when reporting the original write error.
+        }
+        throw error;
+    }
 }
 
 function readRexCustomThemes() {
@@ -303,46 +436,26 @@ function isLightColor({ r, g, b }) {
     return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 >= 0.5;
 }
 
-function findGhosttyBinary() {
-    for (const candidate of ["ghostty", "/Applications/Ghostty.app/Contents/MacOS/ghostty"]) {
-        try {
-            execFileSync(candidate, ["--version"], { stdio: "ignore" });
-            return candidate;
-        } catch {
-            // Try next candidate.
-        }
-    }
-    throw new Error("Could not find ghostty binary on PATH or in /Applications/Ghostty.app");
-}
 
-function resolveGhosttyThemes(ghosttyBin, configHome) {
-    const defaults = parseGhosttyLines(
-        execFileSync(ghosttyBin, ["+show-config", "--default"], { encoding: "utf8" }),
-    );
+function resolveGhosttyThemes(configHome) {
     const configPath = join(configHome, "ghostty/config");
-    const topLevel = existsSync(configPath)
-        ? parseGhosttyLines(readFileSync(realpathSync(configPath), "utf8"))
-        : {};
+    if (!existsSync(configPath)) {
+        throw new Error(`Ghostty config not found at ${configPath}`);
+    }
+    const topLevel = parseGhosttyLines(readFileSync(realpathSync(configPath), "utf8"));
     const themeSpec = topLevel.theme;
+    if (!themeSpec) {
+        throw new Error(`${configPath} has no "theme" line`);
+    }
 
     const pair = parseLightDarkTheme(themeSpec);
     if (pair) {
         return {
-            light: buildGhosttyTheme(pair.light, defaults, topLevel, ghosttyBin, configHome),
-            dark: buildGhosttyTheme(pair.dark, defaults, topLevel, ghosttyBin, configHome),
+            light: buildGhosttyTheme(pair.light, topLevel, configHome),
+            dark: buildGhosttyTheme(pair.dark, topLevel, configHome),
         };
     }
-
-    if (themeSpec) {
-        return { single: buildGhosttyTheme(themeSpec, defaults, topLevel, ghosttyBin, configHome) };
-    }
-
-    // No explicit theme line: use Ghostty's resolved active config.
-    const active = {
-        ...defaults,
-        ...parseGhosttyLines(execFileSync(ghosttyBin, ["+show-config"], { encoding: "utf8" })),
-    };
-    return { single: toThemeObject(active.theme || "default", active) };
+    return { single: buildGhosttyTheme(themeSpec, topLevel, configHome) };
 }
 
 function parseLightDarkTheme(spec) {
@@ -358,14 +471,14 @@ function parseLightDarkTheme(spec) {
     return result.light && result.dark ? result : undefined;
 }
 
-function buildGhosttyTheme(name, defaults, topLevel, ghosttyBin, configHome) {
-    const themePath = findGhosttyThemeFile(name, ghosttyBin, configHome);
+
+function buildGhosttyTheme(name, topLevel, configHome) {
+    const themePath = findGhosttyThemeFile(name, configHome);
     const themeValues = parseGhosttyLines(readFileSync(themePath, "utf8"));
-    const merged = { ...defaults, ...themeValues, ...topLevel };
-    return toThemeObject(name, merged);
+    return toThemeObject(name, { ...themeValues, ...topLevel });
 }
 
-function findGhosttyThemeFile(name, ghosttyBin, configHome) {
+function findGhosttyThemeFile(name, configHome) {
     if (isAbsolute(name)) {
         if (existsSync(name)) return name;
         throw new Error(`Ghostty theme file not found: ${name}`);
@@ -373,8 +486,6 @@ function findGhosttyThemeFile(name, ghosttyBin, configHome) {
     const candidates = [
         join(configHome, "ghostty/themes", name),
         "/Applications/Ghostty.app/Contents/Resources/ghostty/themes/" + name,
-        join(dirname(ghosttyBin), "../Resources/ghostty/themes", name),
-        join(dirname(ghosttyBin), "../share/ghostty/themes", name),
         "/usr/share/ghostty/themes/" + name,
         "/usr/local/share/ghostty/themes/" + name,
     ];
@@ -423,11 +534,16 @@ function parseGhosttyLines(output) {
     return values;
 }
 
+
 function rgb(hex) {
-    if (!/^#[0-9a-f]{6}$/i.test(hex ?? "")) throw new Error(`Ghostty reported no color: ${hex}`);
+    if (!/^#[0-9a-f]{6}$/i.test(hex ?? "")) throw new Error(`Theme has no valid color: ${hex}`);
     return {
         r: Number.parseInt(hex.slice(1, 3), 16),
         g: Number.parseInt(hex.slice(3, 5), 16),
         b: Number.parseInt(hex.slice(5, 7), 16),
     };
+}
+
+function toHex({ r, g, b }) {
+    return `#${[r, g, b].map((value) => value.toString(16).padStart(2, "0")).join("")}`;
 }

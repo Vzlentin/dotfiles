@@ -49,6 +49,6 @@ if ok_osc52 then
 end
 vim.o.list = true
 vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
--- Palette indexes instead of RGB, so colors come from the terminal theme.
-vim.o.termguicolors = false
-vim.cmd("colorscheme terminal")
+-- RGB colors from the dotfiles theme. The terminal still picks light or dark through 'background'.
+vim.o.termguicolors = true
+vim.cmd("colorscheme theme")

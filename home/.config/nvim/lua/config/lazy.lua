@@ -12,7 +12,7 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup("plugins", {
-    install = { colorscheme = { "terminal" } },
+    install = { colorscheme = { "theme" } },
     rocks = { enabled = false },
     ui = { border = "rounded" },
 })
