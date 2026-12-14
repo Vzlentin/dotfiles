@@ -1,3 +1,6 @@
+[user]
+	name = Valentin Dusserre
+	email = valentindusserre@gmail.com
 [credential "https://github.com"]
 	helper = "!/bin/sh -c 'command -v gh >/dev/null 2>&1 && exec gh auth git-credential \"$@\"' --"
 [credential "https://gist.github.com"]
