@@ -21,3 +21,6 @@ home/.pi/agent/auth.json
 
 # Recreate JavaScript dependencies from lockfiles
 node_modules/
+
+# Neovim plugin versions change on each Lazy update
+home/.config/nvim/lazy-lock.json
