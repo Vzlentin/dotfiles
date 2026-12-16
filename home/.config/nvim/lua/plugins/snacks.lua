@@ -5,19 +5,15 @@ local function focus_explorer()
         return
     end
     if picker:is_focused() then
+        local cur_tab = vim.api.nvim_get_current_tabpage()
         local main = picker.main
-        if main and vim.api.nvim_win_is_valid(main) then
+        if main and vim.api.nvim_win_is_valid(main) and vim.api.nvim_win_get_tabpage(main) == cur_tab then
             vim.api.nvim_set_current_win(main)
             return
         end
-        for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-            if vim.api.nvim_win_get_config(win).relative == "" then
-                local buf = vim.api.nvim_win_get_buf(win)
-                if vim.bo[buf].buftype == "" and vim.bo[buf].buflisted then
-                    vim.api.nvim_set_current_win(win)
-                    return
-                end
-            end
+        local fallback = require("config.tabline").tab_main_win(cur_tab)
+        if fallback and vim.api.nvim_win_is_valid(fallback) then
+            vim.api.nvim_set_current_win(fallback)
         end
     else
         picker:focus()
@@ -46,6 +42,9 @@ return {
                             list = {
                                 keys = {
                                     ["<Space>"] = "confirm",
+                                    ["t"] = { "tab", desc = "Open in new tab" },
+                                    ["v"] = { "edit_vsplit", desc = "Open in vertical split" },
+                                    ["-"] = { "edit_split", desc = "Open in horizontal split" },
                                 },
                             },
                         },
@@ -67,6 +66,25 @@ return {
                     end
                 end,
             })
+            vim.api.nvim_create_autocmd("TabEnter", {
+                callback = function()
+                    if not (Snacks and Snacks.picker) then
+                        return
+                    end
+                    local cur_tab = vim.api.nvim_get_current_tabpage()
+                    for _, picker in ipairs(Snacks.picker.get({ source = "explorer" })) do
+                        if not picker.main
+                            or not vim.api.nvim_win_is_valid(picker.main)
+                            or vim.api.nvim_win_get_tabpage(picker.main) ~= cur_tab
+                        then
+                            local main = require("config.tabline").tab_main_win(cur_tab)
+                            if main and vim.api.nvim_win_is_valid(main) then
+                                picker.main = main
+                            end
+                        end
+                    end
+                end,
+            })
         end,
         keys = {
             { "<leader>e", focus_explorer, desc = "Focus file tree" },
@@ -75,9 +93,9 @@ return {
             { "<leader>/", function() Snacks.picker.grep() end, desc = "Search text" },
             { "<leader>,", function() Snacks.picker.buffers() end, desc = "Buffers" },
             { "<leader>:", function() Snacks.picker.command_history() end, desc = "Command history" },
-            { "<leader>w", function() Snacks.bufdelete() end, desc = "Close buffer" },
+            { "<leader>w", function() require("config.tabline").close_window_or_tab() end, desc = "Close split or tab" },
             { "<leader>bd", function() Snacks.bufdelete() end, desc = "Delete buffer" },
-            { "<leader>W", "<Cmd>tabclose<CR>", desc = "Close tab page" },
+            { "<leader>W", function() require("config.tabline").close_tab() end, desc = "Close tab page" },
             { "<leader>og", function() Snacks.gitbrowse() end, mode = { "n", "v" }, desc = "Open in Git forge" },
             { "<leader>nh", function() Snacks.notifier.show_history() end, desc = "Notification history" },
             {

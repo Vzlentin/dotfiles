@@ -4,163 +4,216 @@ local function escape(text)
     return text:gsub("%%", "%%%%")
 end
 
-local function is_normal_win(win)
+function M.is_float(win)
+    return vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_config(win).relative ~= ""
+end
+
+function M.is_explorer_win(win)
     if not vim.api.nvim_win_is_valid(win) then
         return false
     end
-    if vim.api.nvim_win_get_config(win).relative ~= "" then
-        return false
+    if vim.w[win].snacks_layout then
+        return true
     end
-    local buf = vim.api.nvim_win_get_buf(win)
-    return vim.bo[buf].buftype == "" and vim.bo[buf].buflisted
+    local ft = vim.bo[vim.api.nvim_win_get_buf(win)].filetype
+    return ft == "snacks_layout_box" or ft == "snacks_picker_list" or ft == "snacks_picker_input"
 end
 
-local function is_empty_unnamed(buf)
-    if vim.api.nvim_buf_get_name(buf) ~= "" or vim.bo[buf].modified then
-        return false
-    end
-    if vim.api.nvim_buf_line_count(buf) > 1 then
-        return false
-    end
-    local first = vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1]
-    return first == nil or first == ""
+function M.is_content_win(win)
+    return vim.api.nvim_win_is_valid(win) and not M.is_float(win) and not M.is_explorer_win(win)
 end
 
-local function listed_buffers()
-    local bufs = {}
-    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-        if vim.api.nvim_buf_is_valid(buf)
-            and vim.bo[buf].buflisted
-            and vim.bo[buf].buftype == ""
-            and not is_empty_unnamed(buf)
-        then
-            bufs[#bufs + 1] = buf
+function M.content_wins(tab)
+    local wins = {}
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(tab)) do
+        if M.is_content_win(win) then
+            wins[#wins + 1] = win
         end
     end
-    return bufs
+    return wins
 end
 
-local function active_buffer()
-    local cur = vim.api.nvim_get_current_win()
-    if is_normal_win(cur) then
-        return vim.api.nvim_get_current_buf()
+function M.tab_main_win(tab)
+    local active = vim.api.nvim_tabpage_get_win(tab)
+    if M.is_content_win(active) then
+        return active
     end
-    local alt = vim.fn.win_getid(vim.fn.winnr("#"))
-    if alt ~= 0 and is_normal_win(alt) then
-        return vim.api.nvim_win_get_buf(alt)
-    end
-    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-        if is_normal_win(win) then
-            return vim.api.nvim_win_get_buf(win)
+    if tab == vim.api.nvim_get_current_tabpage() then
+        local alt = vim.fn.win_getid(vim.fn.winnr("#"))
+        if alt ~= 0 and M.is_content_win(alt) then
+            return alt
         end
     end
-    return nil
-end
-
-local function target_normal_win()
-    local cur = vim.api.nvim_get_current_win()
-    if is_normal_win(cur) then
-        return cur
-    end
-    local alt = vim.fn.win_getid(vim.fn.winnr("#"))
-    if alt ~= 0 and is_normal_win(alt) then
-        return alt
-    end
-    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-        if is_normal_win(win) then
-            return win
-        end
-    end
-    return nil
+    local wins = M.content_wins(tab)
+    return wins[1] or active
 end
 
 local function left_sidebar_width()
     for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-        if vim.api.nvim_win_get_config(win).relative == "" then
+        if not M.is_float(win) then
             local pos = vim.api.nvim_win_get_position(win)
-            if pos[2] == 0 then
-                local ft = vim.bo[vim.api.nvim_win_get_buf(win)].filetype
-                if ft == "snacks_layout_box" or ft == "snacks_picker_list" or ft == "snacks_picker_input" then
-                    return vim.api.nvim_win_get_width(win)
-                end
+            if pos[2] == 0 and M.is_explorer_win(win) then
+                return vim.api.nvim_win_get_width(win)
             end
         end
     end
     return 0
 end
 
-local function file_icon(name)
-    if name == "" then
+local function close_tab_explorers(tab)
+    if not (Snacks and Snacks.picker) then
+        return
+    end
+    for _, picker in ipairs(Snacks.picker.get({ source = "explorer", tab = false })) do
+        if picker.layout and picker.layout:valid() then
+            local root_win = picker.layout.root and picker.layout.root.win
+            if root_win and vim.api.nvim_win_is_valid(root_win) and vim.api.nvim_win_get_tabpage(root_win) == tab then
+                picker:close()
+            end
+        end
+    end
+end
+
+function M.close_tab(tab)
+    tab = tab or vim.api.nvim_get_current_tabpage()
+    if not vim.api.nvim_tabpage_is_valid(tab) then
+        return
+    end
+    if #vim.api.nvim_list_tabpages() > 1 then
+        close_tab_explorers(tab)
+        if vim.api.nvim_tabpage_is_valid(tab) and #vim.api.nvim_list_tabpages() > 1 then
+            pcall(vim.cmd, vim.api.nvim_tabpage_get_number(tab) .. "tabclose")
+        end
+        return
+    end
+    local win = M.tab_main_win(tab)
+    local buf = win and vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_buf(win) or nil
+    if Snacks and Snacks.bufdelete then
+        Snacks.bufdelete(buf)
+    elseif buf and vim.api.nvim_buf_is_valid(buf) then
+        pcall(vim.api.nvim_buf_delete, buf, {})
+    end
+end
+
+function M.close_window_or_tab()
+    local cur = vim.api.nvim_get_current_win()
+    if M.is_float(cur) then
+        pcall(vim.api.nvim_win_close, cur, false)
+        return
+    end
+    if M.is_explorer_win(cur) then
+        local picker = Snacks and Snacks.picker and Snacks.picker.get({ source = "explorer" })[1]
+        if picker then
+            picker:close()
+        else
+            pcall(vim.cmd, "close")
+        end
+        return
+    end
+    if #M.content_wins(0) > 1 then
+        pcall(vim.cmd, "close")
+    else
+        M.close_tab(vim.api.nvim_get_current_tabpage())
+    end
+end
+
+local function buf_display_path(buf)
+    local name = vim.api.nvim_buf_get_name(buf)
+    if vim.bo[buf].filetype == "oil" then
+        local dir = name:gsub("^oil://", ""):gsub("/+$", "")
+        return dir, true
+    end
+    return name, false
+end
+
+local function buf_icon(buf)
+    local path, is_dir = buf_display_path(buf)
+    if path == "" then
         return ""
     end
     local ok, icons = pcall(require, "mini.icons")
     if not ok then
         return ""
     end
-    local glyph = icons.get("file", name)
+    local glyph = icons.get(is_dir and "directory" or "file", path)
     if glyph and glyph ~= "" then
         return glyph .. " "
     end
     return ""
 end
 
-local function build_labels(bufs)
+local function build_labels(tabs, main_bufs)
     local tails = {}
     local counts = {}
-    for _, buf in ipairs(bufs) do
-        local name = vim.api.nvim_buf_get_name(buf)
-        local tail = name == "" and "[No Name]" or vim.fn.fnamemodify(name, ":t")
-        tails[buf] = tail
+    local paths = {}
+    for _, tab in ipairs(tabs) do
+        local buf = main_bufs[tab]
+        local path, is_dir = buf_display_path(buf)
+        paths[tab] = path
+        local tail
+        if path == "" then
+            tail = "[No Name]"
+        else
+            tail = vim.fn.fnamemodify(path, ":t")
+            if tail == "" then
+                tail = path
+            end
+            if is_dir then
+                tail = tail .. "/"
+            end
+        end
+        tails[tab] = tail
         counts[tail] = (counts[tail] or 0) + 1
     end
 
     local labels = {}
-    for _, buf in ipairs(bufs) do
-        local tail = tails[buf]
+    for _, tab in ipairs(tabs) do
+        local tail = tails[tab]
         if counts[tail] > 1 then
-            local name = vim.api.nvim_buf_get_name(buf)
-            local parent = vim.fn.fnamemodify(name, ":h:t")
-            labels[buf] = parent ~= "" and (parent .. "/" .. tail) or tail
+            local parent = vim.fn.fnamemodify(paths[tab], ":h:t")
+            labels[tab] = parent ~= "" and (parent .. "/" .. tail) or tail
         else
-            labels[buf] = tail
+            labels[tab] = tail
         end
     end
     return labels
 end
 
-function M.click(bufnr, _clicks, button, _mods)
-    if not vim.api.nvim_buf_is_valid(bufnr) then
+local function tab_is_modified(tab)
+    for _, win in ipairs(M.content_wins(tab)) do
+        local buf = vim.api.nvim_win_get_buf(win)
+        if vim.bo[buf].modified then
+            return true
+        end
+    end
+    return false
+end
+
+function M.click(tab, _clicks, button, _mods)
+    if not vim.api.nvim_tabpage_is_valid(tab) then
         return
     end
     if button == "m" then
-        if Snacks and Snacks.bufdelete then
-            Snacks.bufdelete(bufnr)
-        else
-            pcall(vim.api.nvim_buf_delete, bufnr, {})
-        end
+        M.close_tab(tab)
         return
     end
     if button == "l" then
-        local win = target_normal_win()
-        if win then
-            vim.api.nvim_set_current_win(win)
-            vim.api.nvim_set_current_buf(bufnr)
-        end
+        vim.api.nvim_set_current_tabpage(tab)
     end
 end
 
 function M.step(delta)
-    if not is_normal_win(0) then
+    if not M.is_content_win(0) then
         return false
     end
-    local bufs = listed_buffers()
-    if #bufs <= 1 then
+    local tabs = vim.api.nvim_list_tabpages()
+    if #tabs <= 1 then
         return false
     end
-    local cur = vim.api.nvim_get_current_buf()
+    local cur = vim.api.nvim_get_current_tabpage()
     local idx
-    for i, buf in ipairs(bufs) do
-        if buf == cur then
+    for i, tab in ipairs(tabs) do
+        if tab == cur then
             idx = i
             break
         end
@@ -169,10 +222,10 @@ function M.step(delta)
         return false
     end
     local next_idx = idx + delta
-    if next_idx < 1 or next_idx > #bufs then
+    if next_idx < 1 or next_idx > #tabs then
         return false
     end
-    vim.api.nvim_set_current_buf(bufs[next_idx])
+    vim.api.nvim_set_current_tabpage(tabs[next_idx])
     return true
 end
 
@@ -186,40 +239,48 @@ function M.render()
         used = sidebar + 1
     end
 
-    local bufs = listed_buffers()
-    if #bufs == 0 then
+    local tabs = vim.api.nvim_list_tabpages()
+    if #tabs == 0 then
         parts[#parts + 1] = "%#TabLineFill#%="
         return table.concat(parts)
     end
 
-    local active = active_buffer()
-    local labels = build_labels(bufs)
+    local active_tab = vim.api.nvim_get_current_tabpage()
+    local main_bufs = {}
+    for _, tab in ipairs(tabs) do
+        local win = M.tab_main_win(tab)
+        main_bufs[tab] = vim.api.nvim_win_get_buf(win)
+    end
+
+    local labels = build_labels(tabs, main_bufs)
 
     local items = {}
     local active_idx = 1
     local total_width = 0
 
-    for i, buf in ipairs(bufs) do
-        local is_active = buf == active
+    for i, tab in ipairs(tabs) do
+        local is_active = tab == active_tab
         if is_active then
             active_idx = i
         end
-        local name = vim.api.nvim_buf_get_name(buf)
-        local icon = file_icon(name)
-        local label = labels[buf]
-        local modified = vim.bo[buf].modified
+        local buf = main_bufs[tab]
+        local icon = buf_icon(buf)
+        local label = labels[tab]
+        local splits = #M.content_wins(tab)
+        local split_badge = splits > 1 and (" [" .. splits .. "]") or ""
+        local modified = tab_is_modified(tab)
 
         local hl_base = is_active and "%#TabLineSel#" or "%#TabLine#"
         local hl_mod = is_active and "%#TabLineSelModified#" or "%#TabLineModified#"
 
-        local plain = " " .. icon .. label .. (modified and " ●" or "") .. " "
+        local plain = " " .. icon .. label .. split_badge .. (modified and " ●" or "") .. " "
         local text = hl_base
             .. " "
-            .. escape(icon .. label)
+            .. escape(icon .. label .. split_badge)
             .. (modified and (" " .. hl_mod .. "●" .. hl_base) or "")
             .. " "
 
-        local clickable = "%" .. buf .. "@v:lua.require'config.tabline'.click@" .. text .. "%X"
+        local clickable = "%" .. tab .. "@v:lua.require'config.tabline'.click@" .. text .. "%X"
         local width = vim.fn.strdisplaywidth(plain)
         items[i] = { str = clickable, width = width }
         total_width = total_width + width
@@ -269,7 +330,7 @@ vim.o.showtabline = 2
 vim.o.tabline = "%!v:lua.require('config.tabline').render()"
 
 local group = vim.api.nvim_create_augroup("dotfiles-tabline", { clear = true })
-vim.api.nvim_create_autocmd({ "BufWritePost", "WinResized" }, {
+vim.api.nvim_create_autocmd({ "BufWritePost", "WinResized", "TabNewEntered", "TabClosed", "WinClosed" }, {
     group = group,
     callback = function()
         vim.cmd("redrawtabline")
