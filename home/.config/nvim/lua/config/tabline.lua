@@ -176,26 +176,6 @@ function M.step(delta)
     return true
 end
 
-function M.cycle(delta)
-    if not is_normal_win(0) then
-        return
-    end
-    local bufs = listed_buffers()
-    if #bufs <= 1 then
-        return
-    end
-    local cur = vim.api.nvim_get_current_buf()
-    local idx = 1
-    for i, buf in ipairs(bufs) do
-        if buf == cur then
-            idx = i
-            break
-        end
-    end
-    local next_idx = ((idx - 1 + delta) % #bufs) + 1
-    vim.api.nvim_set_current_buf(bufs[next_idx])
-end
-
 function M.render()
     local parts = {}
     local used = 0
@@ -287,13 +267,6 @@ end
 
 vim.o.showtabline = 2
 vim.o.tabline = "%!v:lua.require('config.tabline').render()"
-
-vim.keymap.set("n", "H", function()
-    M.cycle(-1)
-end, { desc = "Previous tab" })
-vim.keymap.set("n", "L", function()
-    M.cycle(1)
-end, { desc = "Next tab" })
 
 local group = vim.api.nvim_create_augroup("dotfiles-tabline", { clear = true })
 vim.api.nvim_create_autocmd({ "BufWritePost", "WinResized" }, {

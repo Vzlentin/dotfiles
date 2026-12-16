@@ -75,7 +75,9 @@ return {
             { "<leader>/", function() Snacks.picker.grep() end, desc = "Search text" },
             { "<leader>,", function() Snacks.picker.buffers() end, desc = "Buffers" },
             { "<leader>:", function() Snacks.picker.command_history() end, desc = "Command history" },
+            { "<leader>w", function() Snacks.bufdelete() end, desc = "Close buffer" },
             { "<leader>bd", function() Snacks.bufdelete() end, desc = "Delete buffer" },
+            { "<leader>W", "<Cmd>tabclose<CR>", desc = "Close tab page" },
             { "<leader>og", function() Snacks.gitbrowse() end, mode = { "n", "v" }, desc = "Open in Git forge" },
             { "<leader>nh", function() Snacks.notifier.show_history() end, desc = "Notification history" },
             {
