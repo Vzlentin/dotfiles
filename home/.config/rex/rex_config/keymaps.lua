@@ -50,6 +50,7 @@ rex.bind(P .. "shift+x", "client.tab.close")
 for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
     rex.bind(P .. key, "pane.focus", { direction = direction })
     rex.bind(P .. "shift+" .. key, "pane.move", { direction = direction })
+    rex.bind("ctrl+shift+" .. key, "pane.resize", { direction = direction })
 end
 rex.bind(P .. "tab", "client.navigate.back")
 rex.bind(P .. "v", "pane.split", { direction = "right" })
