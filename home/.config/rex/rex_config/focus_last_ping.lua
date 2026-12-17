@@ -1,6 +1,6 @@
--- Jump to the most recently alerted unread agent pane of the focused host.
--- Prefers unseen blocked, error, and done states over seen ones and working,
--- skipping the current pane. Falls back to the activity view when none qualify.
+-- Jump to the agent pane with the newest unread alert (blocked, error or done)
+-- on the focused host, skipping the current pane. A jump marks the alert read.
+-- Opens the activity view when no alert is unread.
 
 local agents = require("rex_config.agents")
 
@@ -55,27 +55,18 @@ local function save_seen(seen)
     f:close()
 end
 
-local function state_priority(state)
-    if state == "blocked" or state == "error" or state == "done" then
-        return 2
-    end
-    if state == "working" then
-        return 1
-    end
-    return 0
-end
+local alert_states = { blocked = true, error = true, done = true }
 
--- The best priority of a pane's records, and the latest update at that priority.
-local function rank(records)
-    local prio, ts = 0, ""
+-- The latest update among a pane's alert records, or "" when it has none.
+local function latest_alert(records)
+    local ts = ""
     for _, rec in ipairs(records) do
-        local p = state_priority(rec.state)
         local t = rec.updated_at or ""
-        if p > prio or (p == prio and t > ts) then
-            prio, ts = p, t
+        if alert_states[rec.state] and t > ts then
+            ts = t
         end
     end
-    return prio, ts
+    return ts
 end
 
 rex.action({
@@ -85,48 +76,32 @@ rex.action({
     keywords = "agent ping unread activity done blocked",
     run = function(ctx)
         local seen = load_seen()
-        local list = agents.list()
         local dirty = false
-
-        -- Treat the pane we are already looking at as read for its current alert.
-        for _, agent in ipairs(list) do
-            if agent.block_id == ctx.block_id then
-                local prio, ts = rank(agent.records)
-                if prio >= 2 and ts > (seen[agent.block_id] or "") then
+        local best, best_ts
+        for _, agent in ipairs(agents.list()) do
+            local ts = latest_alert(agent.records)
+            if ts > (seen[agent.block_id] or "") then
+                if agent.block_id == ctx.block_id then
+                    -- The pane we are looking at: its alert is read.
                     seen[agent.block_id] = ts
                     dirty = true
+                elseif best == nil or ts > best_ts then
+                    best, best_ts = agent, ts
                 end
             end
         end
 
-        local best, best_prio, best_ts
-        for _, agent in ipairs(list) do
-            if agent.block_id ~= ctx.block_id then
-                local prio, ts = rank(agent.records)
-                if prio == 2 and ts > (seen[agent.block_id] or "") then
-                    prio = 3
-                end
-                if prio > 0 and (best == nil or prio > best_prio or (prio == best_prio and ts > best_ts)) then
-                    best, best_prio, best_ts = agent, prio, ts
-                end
-            end
-        end
-
-        if not best then
-            if dirty then
-                save_seen(seen)
-            end
-            rex.client.queue("client.sidebar.activity.toggle", {})
-            return
-        end
-
-        if best_prio >= 2 and best_ts > (seen[best.block_id] or "") then
+        if best then
             seen[best.block_id] = best_ts
             dirty = true
         end
         if dirty then
             save_seen(seen)
         end
-        agents.focus(ctx, best)
+        if best then
+            agents.focus(ctx, best)
+        else
+            rex.client.queue("client.sidebar.activity.toggle", {})
+        end
     end,
 })
