@@ -15,6 +15,8 @@ function M.list()
         return agents
     end
     for _, sess in ipairs(listed.sessions or {}) do
+        -- Calls on a session fail with a conflict until the caller attaches to it.
+        pcall(rex.session.attach, { session_id = sess.session_id })
         local ok_view, view = pcall(rex.call, "session.view", { session_id = sess.session_id })
         for _, win in ipairs((ok_view and type(view) == "table" and view.windows) or {}) do
             for _, layer in ipairs(win.layers or {}) do
