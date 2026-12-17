@@ -20,6 +20,15 @@ local function focus_explorer()
     end
 end
 
+local function open_tab_with_explorer(picker, item)
+    if not item or item.dir then
+        return
+    end
+    local cwd = picker:cwd()
+    picker:action("tab")
+    Snacks.explorer({ cwd = cwd, enter = false })
+end
+
 return {
     {
         "folke/snacks.nvim",
@@ -38,11 +47,12 @@ return {
                 sources = {
                     explorer = {
                         hidden = true,
+                        actions = { tab_with_explorer = open_tab_with_explorer },
                         win = {
                             list = {
                                 keys = {
                                     ["<Space>"] = "confirm",
-                                    ["t"] = { "tab", desc = "Open in new tab" },
+                                    ["t"] = { "tab_with_explorer", desc = "Open in new tab" },
                                     ["v"] = { "edit_vsplit", desc = "Open in vertical split" },
                                     ["-"] = { "edit_split", desc = "Open in horizontal split" },
                                     -- Let the global smart-splits maps move focus out of the tree.
