@@ -45,6 +45,9 @@ return {
                                     ["t"] = { "tab", desc = "Open in new tab" },
                                     ["v"] = { "edit_vsplit", desc = "Open in vertical split" },
                                     ["-"] = { "edit_split", desc = "Open in horizontal split" },
+                                    -- Let the global smart-splits maps move focus out of the tree.
+                                    ["<c-j>"] = false,
+                                    ["<c-k>"] = false,
                                 },
                             },
                         },
