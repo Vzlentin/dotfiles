@@ -20,7 +20,7 @@ description: Operate tlh, the Thermoloop Harness daemon: start, watch, resume an
 - Work item: `tlh run start --workflow kit.ship --project <p> --item-id <n>`. Contract: `--parley <slug>`.
 - `--parley` and `--item-id` replace `input.intent` with the contract or item text. For a long, self-contained goal, give `--input '{"goal": ...}'` to `kit.campaign` and no `--parley`.
 - When the work must edit a protected path, such as `.github/**` or `AGENTS.md`, add `"authorizedGermlinePaths": [...]` to `--input` at launch.
-- Wait with `tlh ask wait --task-id <id> --timeout 1700`. It prints one JSON object (an open ask, or the end of the run) and exits 124 on timeout. Do not write polling loops, and do not query `store.sqlite` or `mem_turns`.
+- Wait with `tlh run wait --task-id <id> --timeout 1700`. It prints one JSON object (an open ask, a stalled step, or the end of the run) and exits 124 on timeout. Run it in the background or tell the user that it blocks. Do not write polling loops, and do not query `store.sqlite` or `mem_turns`.
 - Answer with `tlh ask answer --ask-id <n> --answer-key <key> [--words '<guidance>']`. The ask body lists its keys. Show the user each human ask, and answer only with his decision.
 - `tlh run inspect --task-id <id>` gives `.run.input`, the input of the run, and the outcome of each step.
 
