@@ -23,11 +23,9 @@ vim.keymap.set("i", "<C-u>", "<C-g>u<C-u>")
 vim.keymap.set("i", "<D-BS>", "<C-g>u<C-u>")
 vim.keymap.set("c", "<D-BS>", "<C-u>")
 
--- Keep visual selection when indenting or moving lines.
+-- Keep visual selection when indenting.
 vim.keymap.set("x", "<", "<gv", { desc = "Indent left" })
 vim.keymap.set("x", ">", ">gv", { desc = "Indent right" })
-vim.keymap.set("x", "<M-j>", ":m '>+1<CR>gv=gv", { silent = true, desc = "Move selection down" })
-vim.keymap.set("x", "<M-k>", ":m '<-2<CR>gv=gv", { silent = true, desc = "Move selection up" })
 vim.keymap.set("x", "<leader>p", '"_dP', { desc = "Paste without overwriting register" })
 
 -- Diagnostics
