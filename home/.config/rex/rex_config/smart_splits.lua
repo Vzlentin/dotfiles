@@ -2,7 +2,8 @@
 -- Pairs with smart-splits.nvim and smart-splits-backend-rex in home/.config/nvim/lua/plugins/smart-splits.lua.
 -- When Vim or Neovim is in the foreground the key falls through to it; at an edge
 -- window the backend asks Rex to focus the neighbouring pane. In other panes Rex
--- moves focus, and at the outer edge the key falls through so shell ctrl+l works.
+-- moves focus. At the outer edge only ctrl+l falls through, so shell ctrl+l
+-- clears the screen and TUIs never see ctrl+h/j/k (agy: ctrl+j inserts a newline).
 
 local terminal = "com.superlogical.terminal"
 local vim_names = {
@@ -36,7 +37,7 @@ for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) d
         end
         local before = rex.session.view({})
         local after = rex.session.focus_direction({ direction = direction })
-        -- Focus did not move (outer edge): let the terminal receive the key.
-        return before ~= nil and after ~= nil and after.revision ~= before.revision
+        -- Focus did not move (outer edge): only ctrl+l reaches the terminal.
+        return key ~= "l" or (before ~= nil and after ~= nil and after.revision ~= before.revision)
     end)
 end
