@@ -29,6 +29,20 @@ local function open_tab_with_explorer(picker, item)
     Snacks.explorer({ cwd = cwd, enter = false })
 end
 
+-- Like Snacks' explorer_yank, but each path is relative to the working directory.
+local function yank_relative_paths(picker)
+    if vim.fn.mode():find("^[vV]") then
+        picker.list:select()
+    end
+    local paths = {}
+    for _, item in ipairs(picker:selected({ fallback = true })) do
+        table.insert(paths, vim.fn.fnamemodify(Snacks.picker.util.path(item), ":."))
+    end
+    picker.list:set_selected()
+    vim.fn.setreg(vim.v.register or "+", table.concat(paths, "\n"), "l")
+    Snacks.notify.info("Yanked " .. #paths .. " relative paths")
+end
+
 return {
     {
         "folke/snacks.nvim",
@@ -47,7 +61,10 @@ return {
                 sources = {
                     explorer = {
                         hidden = true,
-                        actions = { tab_with_explorer = open_tab_with_explorer },
+                        actions = {
+                            tab_with_explorer = open_tab_with_explorer,
+                            yank_relative = yank_relative_paths,
+                        },
                         win = {
                             list = {
                                 keys = {
@@ -55,6 +72,8 @@ return {
                                     ["t"] = { "tab_with_explorer", desc = "Open in new tab" },
                                     ["v"] = { "edit_vsplit", desc = "Open in vertical split" },
                                     ["-"] = { "edit_split", desc = "Open in horizontal split" },
+                                    ["y"] = { "yank_relative", mode = { "n", "x" }, desc = "Yank relative path" },
+                                    ["Y"] = { "explorer_yank", mode = { "n", "x" }, desc = "Yank absolute path" },
                                     -- Let the global smart-splits maps move focus out of the tree.
                                     ["<c-j>"] = false,
                                     ["<c-k>"] = false,

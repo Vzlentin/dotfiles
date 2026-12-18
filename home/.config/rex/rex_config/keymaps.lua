@@ -31,6 +31,7 @@ rex.bind("ctrl+alt+j", "session.next")
 rex.bind(P .. "f", "session.switch")
 rex.bind(P .. "shift+n", "session.new")
 rex.bind(P .. "shift+w", "session.rename")
+rex.bind("cmd+[Period]", "session.rename") -- AZERTY ":"
 rex.bind(P .. "shift+d", "session.close")
 for i = 1, 9 do
     rex.bind(P .. "shift+[Digit" .. i .. "]", "goto_session", { index = i })

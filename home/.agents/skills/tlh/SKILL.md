@@ -36,6 +36,24 @@ Do these steps when `tlh` is not on `PATH`, or when `tlh status` shows no live d
 - Answer with `tlh ask answer --ask-id <n> --answer-key <key> [--words '<guidance>']`. The ask body lists its keys. Show the user each human ask, and answer only with his decision.
 - `tlh run inspect --task-id <id>` gives `.run.input`, the input of the run, and the outcome of each step.
 
+## Dynamic workflows
+
+A script is a tlh workflow. The daemon runs it as a durable `script.run` task: it saves the script state at each step and resumes it after a restart.
+
+- Inline: `tlh run start --project <p> --title <t> --input '<json>' --script '<code>'`. `--workflow <name>` names the run.
+- Project flow: put the code in `<project>/.workflows/flows/<name>.ts` (or `.js`) and start it with `--workflow <name>`. The daemon reads the file at each start, so no restart is needed. The project directory must be trusted in `~/.config/tlh/trust.json`. `tlh task list --project <p>` lists the flows.
+- A script is TypeScript in a sandbox, with top-level `await` and `return`. It has no Node globals: no `fs`, no `process`, no `import`. It has only these globals:
+  - `input`: the `--input` JSON. `meta`: `{taskId, workflow, cwd, project}`. `log(...)`: adds a line to `logs` of the outcome.
+  - `step.shell({command, cwd?, env?, timeoutMs?})` gives `{exitCode, timedOut, output}`. A non-zero exit does not throw: check `exitCode`.
+  - `step.agent({prompt, role?, cwd?, project?, maxTurns?})` gives `{text, structured?, status, conversationId}`. `structured` is the JSON that the reply contains.
+  - `step.ask({title, body?, kind?, payload?})` gives `{answerKey, label?, words?}`. List the answer keys in `body`.
+  - `step.sleep({ms} | {untilMs})`.
+  - `kit.<name>(input)` runs a kit task, and `task.run(name, input)` runs any registered task. A failed or aborted child throws.
+- Each step is a child task. `Promise.all` and `Promise.race` work. When the script ends, the daemon aborts the children that still run.
+- Each turn of the script between two steps has a limit of 30 s and 256 KiB of output. Put long work in a step.
+- The return value and the logs are in `.run.outcome` of `tlh run inspect --task-id <id>`.
+- A durable Node task (`defineTask`) goes in `<project>/.workflows/tasks/*.ts` and exports a `tasks` array. The daemon loads these files only at boot, and only from a trusted project. Restart the daemon after a change.
+
 ## Finish a campaign by hand
 
 When a campaign stopped before its whole-branch review, take its goal from `.run.input.goal` and its worktree and branch base from the outcome of its first `kit.implement`. Then run, one at a time:
