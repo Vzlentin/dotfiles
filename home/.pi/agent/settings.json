@@ -12,8 +12,7 @@
     "https://github.com/Vzlentin/pi-black",
     "https://github.com/Vzlentin/pi-ipython",
     "npm:@vzlentin/pi-agents",
-    "npm:pi-autoresearch",
-    "npm:@vzlentin/pi-projects"
+    "npm:pi-autoresearch"
   ],
   "tuiMode": "fullscreen",
   "defaultTools": [

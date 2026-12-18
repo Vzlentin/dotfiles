@@ -24,7 +24,7 @@ Do these steps when `tlh` is not on `PATH`, or when `tlh status` shows no live d
 
 ## Check health first
 
-1. Run `tlh status`. When its `code:` line warns that the daemon runs older code than its checkout, and `runs:` shows 0 live, run `systemctl --user restart tlh-daemon.service`. When runs are live, tell the user and do not restart.
+1. Run `tlh status`. When its `code:` line warns that the daemon runs older code than its checkout, and both `runs:` and `turns:` show 0 live, run `systemctl --user restart tlh-daemon.service`. A restart stops every live run and every live chat turn, including turns in other panes. When a run or a turn is live, tell the user and do not restart.
 2. A run with `outcomeStatus: completed` can still hold steps that failed. In `tlh run inspect --task-id <id>`, check every `step.agent` in `.tasks[]`: its `outcome.status` must be `done`. Treat a run with any other status as stopped work, not as a result.
 
 ## Start and wait
