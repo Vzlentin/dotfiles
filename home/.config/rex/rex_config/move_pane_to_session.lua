@@ -4,26 +4,7 @@
 -- shell, which then closes.
 
 local show_session = require("rex_config.show_session")
-
-local function block_count(window)
-    local count = 0
-    for _, layer in ipairs(window.layers or {}) do
-        count = count + #(layer.blocks or {})
-    end
-    return count
-end
-
-local function window_of(view, block_id)
-    for _, window in ipairs((view and view.windows) or {}) do
-        for _, layer in ipairs(window.layers or {}) do
-            for _, block in ipairs(layer.blocks or {}) do
-                if block.block_id == block_id then
-                    return window
-                end
-            end
-        end
-    end
-end
+local view = require("rex_config.view")
 
 local function pick_session(ctx)
     local listed = rex.call("session.list", {})
@@ -41,7 +22,7 @@ end
 
 -- The ID of a window that holds only the pane.
 local function isolate(ctx, window)
-    if block_count(window) <= 1 then
+    if view.block_count(window) <= 1 then
         return window.window_id
     end
     local created, err = rex.session.new_window({
@@ -52,11 +33,10 @@ local function isolate(ctx, window)
     end
     local placeholder = created.block_ids[1]
     local _, move_err = rex.session.move_block({ block_id = ctx.block_id, anchor_block_id = placeholder })
+    rex.call("block.close", { session_id = ctx.session_id, block_id = placeholder })
     if move_err then
-        rex.call("block.close", { session_id = ctx.session_id, block_id = placeholder })
         error(move_err, 0)
     end
-    rex.call("block.close", { session_id = ctx.session_id, block_id = placeholder })
     return created.window_id
 end
 
@@ -70,7 +50,7 @@ rex.action({
         if not target then
             return
         end
-        local window = window_of(rex.session.view({}), ctx.block_id)
+        local window = view.window_of(rex.session.view({}), ctx.block_id)
         if not window then
             error("the focused pane is in no window", 0)
         end

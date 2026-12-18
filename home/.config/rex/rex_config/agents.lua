@@ -3,24 +3,13 @@
 -- focused session, then every other host the client is connected to.
 
 local show_session = require("rex_config.show_session")
+local view = require("rex_config.view")
 
 local terminal = "com.superlogical.terminal"
 
 local M = {}
 
--- The host labels to scan, the focused session's host first. nil is the
--- host that plain rex calls reach: ctx.server, else the bundled server.
-local function hosts(ctx)
-    local labels = { ctx.server or false }
-    local ok, others = pcall(rex.servers)
-    for _, label in ipairs((ok and others) or {}) do
-        if label ~= ctx.server then
-            labels[#labels + 1] = label
-        end
-    end
-    return labels
-end
-
+-- Calls to the host with this label, or to the bundled server for nil.
 local function host_api(label)
     if label then
         return rex.server(label)
@@ -37,27 +26,25 @@ local function list_host(agents, label)
     for _, sess in ipairs(listed.sessions or {}) do
         -- Calls on a session fail with a conflict until the caller attaches to it.
         pcall(api.session.attach, { session_id = sess.session_id })
-        local ok_view, view = pcall(api.call, "session.view", { session_id = sess.session_id })
-        for _, win in ipairs((ok_view and type(view) == "table" and view.windows) or {}) do
-            for _, layer in ipairs(win.layers or {}) do
-                for _, block in ipairs(layer.blocks or {}) do
-                    if block.creator_name == terminal then
-                        local ok_status, status = pcall(api.call, "block.method", {
+        local ok_view, current = pcall(api.call, "session.view", { session_id = sess.session_id })
+        if ok_view and type(current) == "table" then
+            for _, entry in ipairs(view.blocks(current)) do
+                if entry.block.creator_name == terminal then
+                    local ok_status, status = pcall(api.call, "block.method", {
+                        session_id = sess.session_id,
+                        block_id = entry.block.block_id,
+                        method = "program_status",
+                        args = {},
+                    })
+                    local records = (ok_status and type(status) == "table" and status.records) or {}
+                    if #records > 0 then
+                        agents[#agents + 1] = {
+                            server = label,
                             session_id = sess.session_id,
-                            block_id = block.block_id,
-                            method = "program_status",
-                            args = {},
-                        })
-                        local records = (ok_status and type(status) == "table" and status.records) or {}
-                        if #records > 0 then
-                            agents[#agents + 1] = {
-                                server = label,
-                                session_id = sess.session_id,
-                                window_id = win.window_id,
-                                block_id = block.block_id,
-                                records = records,
-                            }
-                        end
+                            window_id = entry.window.window_id,
+                            block_id = entry.block.block_id,
+                            records = records,
+                        }
                     end
                 end
             end
@@ -65,13 +52,18 @@ local function list_host(agents, label)
     end
 end
 
--- Agent panes in sidebar order: hosts, then sessions, then tabs, then layers,
--- then layout. Each entry: server (a host label, or nil for the bundled
--- server), session_id, window_id, block_id, records.
+-- Agent panes in sidebar order: hosts (the focused session's first), then
+-- sessions, then tabs, then layers, then layout. Each entry: server (a host
+-- label, or nil for the bundled server), session_id, window_id, block_id,
+-- records.
 function M.list(ctx)
     local agents = {}
-    for _, label in ipairs(hosts(ctx)) do
-        list_host(agents, label or nil)
+    list_host(agents, ctx.server)
+    local ok, others = pcall(rex.servers)
+    for _, label in ipairs((ok and others) or {}) do
+        if label ~= ctx.server then
+            list_host(agents, label)
+        end
     end
     return agents
 end

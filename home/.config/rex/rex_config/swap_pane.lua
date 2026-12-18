@@ -1,13 +1,7 @@
 -- Swap the focused pane with its neighbour in a direction, and keep focus on it.
 -- Bound to alt+h/j/k/l in rex_config/keymaps.lua.
 
-local function focused_block_id(view)
-    for _, w in ipairs((view and view.windows) or {}) do
-        if w.window_id == view.active_window_id then
-            return w.focused_block_id
-        end
-    end
-end
+local view = require("rex_config.view")
 
 rex.action({
     name = "swap_pane",
@@ -18,7 +12,8 @@ rex.action({
     run = function(ctx, args)
         local source = ctx.block_id
         rex.session.focus_direction({ direction = args.direction })
-        local target = focused_block_id(rex.session.view({}))
+        local active = view.active_window(rex.session.view({}))
+        local target = active and active.focused_block_id
         if not source or not target or target == source then
             return
         end

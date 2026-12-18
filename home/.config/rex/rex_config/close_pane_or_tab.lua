@@ -1,13 +1,7 @@
 -- Close pane, or close the tab when closing its last pane.
 -- Bound to cmd+w and ctrl+b x in rex_config/keymaps.lua.
 
-local function count_window_blocks(window)
-    local count = 0
-    for _, layer in ipairs(window.layers or {}) do
-        count = count + #(layer.blocks or {})
-    end
-    return count
-end
+local view = require("rex_config.view")
 
 rex.action({
     name = "close_pane_or_tab",
@@ -15,21 +9,9 @@ rex.action({
     category = "Panes",
     keywords = "close pane tab last",
     run = function(ctx)
-        local view = rex.session.view({})
-        local window
-        for _, w in ipairs((view and view.windows) or {}) do
-            for _, layer in ipairs(w.layers or {}) do
-                for _, block in ipairs(layer.blocks or {}) do
-                    if block.block_id == ctx.block_id then
-                        window = w
-                    end
-                end
-            end
-            if not window and w.window_id == (view and view.active_window_id) then
-                window = w
-            end
-        end
-        if window and count_window_blocks(window) <= 1 then
+        local current = rex.session.view({})
+        local window = view.window_of(current, ctx.block_id) or view.active_window(current)
+        if window and view.block_count(window) <= 1 then
             rex.client.queue("client.tab.close", {})
         else
             rex.client.queue("pane.close", {})
