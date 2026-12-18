@@ -4,8 +4,7 @@ status is-interactive; or return
 abbr -a -- g git
 abbr -a -- gs 'git status'
 abbr -a -- ga 'git add'
-abbr -a -- gc 'git commit'
-abbr -a -- gcm 'git commit -m'
+abbr -a -- gc 'git commit -m'
 abbr -a -- gd 'git diff'
 abbr -a -- gl 'git log --oneline --graph --decorate'
 abbr -a -- gp 'git pull'
