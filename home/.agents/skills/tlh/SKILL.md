@@ -1,6 +1,6 @@
 ---
 name: tlh
-description: Operate tlh, the Thermoloop Harness daemon: start, watch, resume and land its runs (kit.ship, kit.campaign, kit.thermoloop, kit.judge, kit.land), answer its asks, and close its parleys and items. Use for any question or action about tlh runs, asks, parleys, items or the tlh daemon.
+description: "Operate tlh, the Thermoloop Harness daemon: start, watch, resume and land its runs (kit.ship, kit.campaign, kit.thermoloop, kit.judge, kit.land), answer its asks, and close its parleys and items. Use for any question or action about tlh runs, asks, parleys, items or the tlh daemon."
 ---
 
 # tlh
