@@ -1,6 +1,8 @@
 -- Go to session N of the focused host, in sidebar order, like Herdr's
 -- switch_workspace. N past the last session does nothing.
 
+local show_session = require("rex_config.show_session")
+
 rex.action({
     name = "goto_session",
     title = "Go to Session N",
@@ -11,7 +13,7 @@ rex.action({
         local listed = rex.call("session.list", {})
         local sess = listed and listed.sessions and listed.sessions[args.index]
         if sess and sess.session_id ~= ctx.session_id then
-            rex.client.queue("session.select", { session_id = sess.session_id })
+            show_session.select(ctx, sess.session_id)
         end
     end,
 })

@@ -2,6 +2,8 @@
 -- the panes the Rex activity view shows. Calls go to the server of the
 -- focused session, so the list covers one host.
 
+local show_session = require("rex_config.show_session")
+
 local terminal = "com.superlogical.terminal"
 
 local M = {}
@@ -52,10 +54,7 @@ function M.focus(ctx, agent)
         block_id = agent.block_id,
     })
     if agent.session_id ~= ctx.session_id then
-        rex.client.queue("session.select", {
-            session_id = agent.session_id,
-            window_id = agent.window_id,
-        })
+        show_session.select(ctx, agent.session_id, agent.window_id)
     end
 end
 
