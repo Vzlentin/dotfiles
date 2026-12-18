@@ -1,4 +1,4 @@
--- Previous and next agent pane of the focused host, in sidebar order, with
+-- Previous and next agent pane across connected hosts, in sidebar order, with
 -- wrap-around, like Herdr's previous_agent and next_agent.
 -- From a pane that is not an agent, next goes to the first agent and
 -- previous to the last.
@@ -6,7 +6,7 @@
 local agents = require("rex_config.agents")
 
 local function step(ctx, delta)
-    local list = agents.list()
+    local list = agents.list(ctx)
     if #list == 0 then
         return
     end

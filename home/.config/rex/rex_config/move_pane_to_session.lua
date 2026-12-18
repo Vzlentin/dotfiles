@@ -75,7 +75,9 @@ rex.action({
             error("the focused pane is in no window", 0)
         end
         local window_id = isolate(ctx, window)
-        local _, err = rex.session.transfer_window({
+        -- rex.call: rex.session in Rex for Mac 1.0.1 has no transfer_window.
+        local _, err = rex.call("session.transfer_window", {
+            session_id = ctx.session_id,
             window_id = window_id,
             to_session_id = target,
             focus = true,
@@ -83,6 +85,6 @@ rex.action({
         if err then
             error(err, 0)
         end
-        show_session.select(ctx, target, window_id)
+        show_session.select(ctx, ctx.server, target, window_id)
     end,
 })

@@ -1,5 +1,5 @@
 -- Jump to the agent pane with the newest unread alert (blocked, error or done)
--- on the focused host, skipping the current pane. A jump marks the alert read.
+-- on every connected host, skipping the current pane. A jump marks the alert read.
 -- Opens the activity view when no alert is unread.
 
 local agents = require("rex_config.agents")
@@ -78,7 +78,7 @@ rex.action({
         local seen = load_seen()
         local dirty = false
         local best, best_ts
-        for _, agent in ipairs(agents.list()) do
+        for _, agent in ipairs(agents.list(ctx)) do
             local ts = latest_alert(agent.records)
             if ts > (seen[agent.block_id] or "") then
                 if agent.block_id == ctx.block_id then

@@ -13,7 +13,7 @@ rex.action({
         local listed = rex.call("session.list", {})
         local sess = listed and listed.sessions and listed.sessions[args.index]
         if sess and sess.session_id ~= ctx.session_id then
-            show_session.select(ctx, sess.session_id)
+            show_session.select(ctx, ctx.server, sess.session_id)
         end
     end,
 })

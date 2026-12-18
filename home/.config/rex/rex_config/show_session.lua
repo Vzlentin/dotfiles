@@ -1,9 +1,9 @@
 -- Show a session in the client that ran the action.
--- rex.client.queue goes through the server that runs the action. For a
--- session on a remote host, Rex for Mac runs the action on its bundled
--- server, which does not know that session, so session.select fails with
--- "not found on this server". Ask the client through the session's own
--- server (ctx.server) instead.
+-- rex.client.queue goes through the server that runs the action. Rex for
+-- Mac runs actions on its bundled server, which does not know the sessions
+-- of a remote host, so session.select fails there with "not found on this
+-- server". For a session on a remote host, ask the client through that
+-- host's server instead.
 
 local M = {}
 
@@ -18,7 +18,7 @@ end
 
 -- The client's ID on the remote server: the client that ran the action if
 -- that server knows it, else the first app attached to the session.
-local function remote_client_id(server, ctx)
+local function remote_client_id(server, ctx, session_id)
     local listed = server.call("client.list", { kinds = { "app" } })
     local fallback
     for _, client in ipairs((listed and listed.clients) or {}) do
@@ -26,7 +26,7 @@ local function remote_client_id(server, ctx)
             if client.client_id == ctx.client_id then
                 return client.client_id
             end
-            if not fallback and attached(client, ctx.session_id) then
+            if not fallback and attached(client, session_id) then
                 fallback = client.client_id
             end
         end
@@ -34,16 +34,18 @@ local function remote_client_id(server, ctx)
     return fallback
 end
 
-function M.select(ctx, session_id, window_id)
+-- server_label is the label of the session's host, as in ctx.server, or nil for
+-- the bundled server.
+function M.select(ctx, server_label, session_id, window_id)
     local args = { session_id = session_id, window_id = window_id }
-    if not ctx.server then
+    if not server_label then
         rex.client.queue("session.select", args)
         return
     end
-    local server = rex.server(ctx.server)
-    local client_id = remote_client_id(server, ctx)
+    local server = rex.server(server_label)
+    local client_id = remote_client_id(server, ctx, session_id)
     if not client_id then
-        error("no app client is attached on " .. ctx.server, 0)
+        error("no app client is attached on " .. server_label, 0)
     end
     local _, err = server.call("client.perform", {
         client_id = client_id,
