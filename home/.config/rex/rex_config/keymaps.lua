@@ -63,6 +63,7 @@ rex.bind(P .. "r", "client.mode.enter", { name = "resize" })
 rex.bind(P .. "[BracketLeft]", "pane.copy_mode.enter") -- AZERTY "^" key
 rex.bind(P .. "shift+t", "pane.move_to_new_tab")
 rex.bind(P .. "m", "pane.move_to_tab")
+rex.bind(P .. "shift+m", "move_pane_to_session")
 
 -- Agents and floating panes
 rex.bind("ctrl+alt+h", "agent_previous")
