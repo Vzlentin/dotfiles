@@ -5,10 +5,22 @@ description: Operate tlh, the Thermoloop Harness daemon: start, watch, resume an
 
 # tlh
 
-`tlh` is the CLI of a local daemon. The source is `~/Dev/tlh`. Do not read the source to learn the CLI:
+`tlh` is the CLI of a local daemon. The `code:` line of `tlh status` gives the checkout of its source. Do not read the source to learn the CLI:
 
 - `tlh <noun> <verb> --help` gives the flags of each command.
 - `tlh task list` gives the input fields of each kit task.
+
+## Install
+
+Do these steps when `tlh` is not on `PATH`, or when `tlh status` shows no live daemon and no service unit. tlh needs Node 24.12 or later, and pnpm.
+
+1. Clone the source and install its dependencies: `git clone https://github.com/Vzlentin/tlh.git ~/Dev/tlh && cd ~/Dev/tlh && pnpm install`.
+2. Put the CLI on `PATH`: `ln -s ~/Dev/tlh/packages/tlh/src/cli/bin.ts ~/.local/bin/tlh`. Node runs the TypeScript file directly, so there is no build step.
+3. Write the service unit: `tlh daemon install`. The unit runs the daemon with the Node that ran this command.
+4. Start the daemon. On Linux: `systemctl --user daemon-reload && systemctl --user enable --now tlh-daemon.service`. On macOS: `launchctl load ~/Library/LaunchAgents/<label>.plist`, with the path that `tlh daemon install` printed.
+5. Give the daemon provider credentials: `tlh login <provider> --import-pi` copies them from Pi, or give `--api-key <key>`.
+6. Register each project: `tlh project add --name <p> --path <dir>`.
+7. Run `tlh status`. It must show `daemon: alive`, and the `code:` line must show the clone.
 
 ## Check health first
 
