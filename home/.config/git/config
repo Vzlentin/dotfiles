@@ -19,6 +19,9 @@
 [diff]
 	algorithm = histogram
 	colorMoved = default
+[core]
+	# Git sets LESS=FRX; -+X keeps less on the alternate screen, so scroll and G move in the pager.
+	pager = less -FR -+X --incsearch
 [rerere]
 	enabled = true
 [rebase]
