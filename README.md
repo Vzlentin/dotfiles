@@ -36,7 +36,7 @@ GNU Stow links `home/` into `$HOME`. Shared directories (`.config`, `.config/git
 | `~/.config/fish/` | Fish configuration (`config.fish`, `conf.d/`, `functions/`) |
 | `~/.config/rex/` | Rex Lua entrypoint (`init.lua`), modules (`rex_config/`), and `macos-defaults.conf` |
 | `~/.config/` | bat, Ghostty, Git, Herdr, Neovim, Starship, Workflows |
-| `~/.local/bin/` | Helper scripts (`dot`, `ghme`, `theme-sync`, `mux`, `build-stack-locally.sh`) |
+| `~/.local/bin/` | Helper scripts (`dot`, `ghme`, `theme-sync`, `mux`) |
 | `~/.pi/agent/` | Pi settings, keybindings, prompts, and local extensions |
 | `~/.agents/skills/` | Shared agent skills |
 | `~/AGENTS.md` | Personal agent rules loaded in every directory under `$HOME` |
@@ -82,7 +82,7 @@ The `claude`, `codex`, and `agy` abbreviations expand to the same commands with 
 - `sideprompt.ts`: `ctrl+shift+g` shortcut to edit the prompt in `$EDITOR` in a pane beside Pi
 - `vc/`: `/vc` command and `ctrl+shift+y` shortcut to move through the blocks of agent messages and copy one
 
-Run `pi update --extensions` to update packages listed in `settings.json`. `10-paths.fish` puts Pi's managed launcher (`~/.pi/agent/bin`) on `PATH` after `~/.local/bin`. `npm:@vzlentin/pi-workflows` provides `workflows` and `harness` in `~/.pi/agent/npm/node_modules/.bin`, which `10-paths.fish` appends last on `PATH`, so its older `pi` never shadows the launcher.
+Run `pi update --extensions` to update packages listed in `settings.json`. `10-paths.fish` puts Pi's managed launcher (`~/.pi/agent/bin`) on `PATH` after `~/.local/bin`.
 
 Herdr reports Pi state through its own extension. `herdr integration install pi` writes it to `~/.pi/agent/extensions/` outside this repository.
 
