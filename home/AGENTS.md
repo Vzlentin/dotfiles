@@ -29,7 +29,6 @@ Aim for evolvability: a system that stays cheap to change. Life is the best exam
 
 - In Python, use module-level imports and functions. Do not use nested imports or nested functions.
 - Leave no breadcrumbs. Code and docs describe the current state only: no "removed", "moved to", "previously", "now uses", or "changed from" comments, no commented-out old code, and no compatibility aliases or re-exports for renamed things unless requested. Change history belongs in the commit message.
-- The no-alias rule does not apply when a PR reviewer or the user asks for the alias or fallback: keep it, and do not remove it in a review round.
 - Avoid these design smells, and report them when you review code: duplication, implicit coupling, representable illegal states, validation away from the boundary, layer-first folders, layering violations, god files, shotgun surgery, pass-through wrappers.
 
 ## Testing
