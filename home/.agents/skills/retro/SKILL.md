@@ -14,6 +14,8 @@ Run a retrospective on a coding session. Find changes to the coding agent's **en
 
 2. Read the primary sources of the session that the arguments name:
    - **No argument**: the current session, `$PI_SESSION_FILE`. Read it with `echo $PI_SESSION_FILE` in bash and pass the path to Python: the `ipython` kernel can hold the value of an older session.
+   - **A pane**: run `python3 {baseDir}/pane.py [left|right|above|below|other|<label>|<id>]` (omit the argument to list panes in the active tab). It prints the pane's Pi session file (from `~/.local/state/pi/panes/`) or `tlh` conversation/run ID.
+   - **A tlh run or conversation**: get step `conversationId`s with `tlh run inspect --task-id <id>`, then read each transcript with `tlh conversation get --conversation-id <id>`.
    - **A session file or ID**: Pi keeps sessions in `~/.pi/agent/sessions/`, one folder per working directory, as `<timestamp>_<session-id>.jsonl`.
    - **A topic**: find the session with `projects` `memory` search (in `codemode`), or `rg` on `~/.pi/agent/sessions/`. Ask the user when more than one session matches.
    - **recent**: run `python3 {baseDir}/scan.py`. It counts known failures over the sessions of the last 14 days, and lists the sessions with the most. Review the patterns that come back, with those sessions as evidence.
