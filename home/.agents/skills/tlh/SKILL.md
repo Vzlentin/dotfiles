@@ -1,6 +1,6 @@
 ---
 name: tlh
-description: "Operate tlh, the Thermoloop Harness daemon: start, watch, resume and land its runs (kit.ship, kit.campaign, kit.thermoloop, kit.judge, kit.land), answer its asks, and close its parleys and items. Use for any question or action about tlh runs, asks, parleys, items or the tlh daemon."
+description: "Operate tlh, the Thermoloop Harness daemon: start, watch, resume and land its runs (kit.ship, kit.campaign, kit.thermoloop, kit.judge, kit.land), answer its asks, and manage its work items and pages. Use for any question or action about tlh runs, asks, items, pages or the tlh daemon."
 ---
 
 # tlh
@@ -29,12 +29,14 @@ Do these steps when `tlh` is not on `PATH`, or when `tlh status` shows no live d
 
 ## Start and wait
 
-- Work item: `tlh run start --workflow kit.ship --project <p> --item-id <n>`. Contract: `--parley <slug>`.
-- `--parley` and `--item-id` replace `input.intent` with the contract or item text. For a long, self-contained goal, give `--input '{"goal": ...}'` to `kit.campaign` and no `--parley`.
+- Contract file: `tlh run start --workflow kit.ship --project <p> [--repo <r>] --spec <file>` (or pass inline `--intent <text>`).
+- Work item: `tlh item add --project <p> [--repository <r>] --title <t> [--body-file <file>]`, then `tlh run start --workflow kit.ship --project <p> --item-id <n>`.
+- `--spec`, `--intent`, and `--item-id` set `input.intent` (and `input.goal` for `kit.campaign` when not given in `--input`) and resolve `input.repoPath` and `input.project`.
 - When the work must edit a protected path, such as `.github/**` or `AGENTS.md`, add `"authorizedGermlinePaths": [...]` to `--input` at launch.
 - Wait with `tlh run wait --task-id <id> --timeout 1700`. It prints one JSON object (an open ask, a stalled step, or the end of the run) and exits 124 on timeout. Run it in the background or tell the user that it blocks. Do not write polling loops, and do not query `store.sqlite` or `mem_turns`.
 - Answer with `tlh ask answer --ask-id <n> --answer-key <key> [--words '<guidance>']`. The ask body lists its keys. Show the user each human ask, and answer only with his decision.
-- `tlh run inspect --task-id <id>` gives `.run.input`, the input of the run, and the outcome of each step.
+- `tlh run inspect --task-id <id>` gives `.run.input`, the input of the run, and the outcome and `conversationId` of each step.
+- Read a conversation's full transcript (entries, tool calls, tool results, usage, timestamps) with `tlh conversation get --conversation-id <id>`. Optional `--min-entry-id`, `--max-entry-id`, and `--limit` page long transcripts.
 
 ## Dynamic workflows
 
@@ -70,4 +72,4 @@ Before each start, run a smoke check: `tlh run start --workflow step.agent --pro
 - When a branch is behind the default branch, rebase it in its worktree and resolve the conflicts there. Then run the check again.
 - Land with `tlh run start --workflow kit.land --project <p> --input '{"repoPath": ..., "branch": "tlh/<id>", "worktreePath": ...}'`. It rebases, fast-forwards, pushes, waits for CI and removes the worktree. Run it from the main checkout: a shell whose directory is the worktree breaks when the land removes it.
 - After a land on the tlh repository, restart the daemon as in "Check health first".
-- Then close the record: `tlh parley close --project <p> --slug <slug>`, or `tlh item close --item-id <n>`.
+- Then close the work item when the run came from one: `tlh item close --item-id <n>`.
