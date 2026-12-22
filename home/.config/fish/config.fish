@@ -2,7 +2,7 @@ set -g fish_greeting
 
 set -q EDITOR; or set -gx EDITOR nvim
 set -q VISUAL; or set -gx VISUAL $EDITOR
-if not set -q MULTIPLEXER; and test -n "$TMUX$REX_BLOCK$HC_TERMINAL_ID$HERDR_ENV"
+if not set -q MULTIPLEXER; and test -n "$REX_BLOCK$HERDR_ENV"
     set -gx MULTIPLEXER mux
 end
 

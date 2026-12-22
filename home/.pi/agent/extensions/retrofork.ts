@@ -1,6 +1,6 @@
 /**
  * `/retrofork [<prompt>]`: forks this session into a new Pi in a pane beside it, where the retro skill runs, with the
- * prompt as its focus. The focus stays in this pane. `MULTIPLEXER`, or `harness place` when unset, opens the pane.
+ * prompt as its focus. The focus stays in this pane. `MULTIPLEXER`, or `mux` when unset, opens the pane.
  */
 import { existsSync, statSync } from "node:fs";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";

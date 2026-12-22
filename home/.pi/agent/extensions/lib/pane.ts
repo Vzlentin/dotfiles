@@ -6,16 +6,14 @@ export type PlacePaneOptions = {
 	env?: readonly string[];
 };
 
-/** Opens `argv` in a `side` pane or new `tab` via `MULTIPLEXER`, or `harness place` when unset. */
+/** Opens `argv` in a `side` pane or new `tab` via `MULTIPLEXER`, or `mux` when unset. */
 export async function placePane(
 	pi: ExtensionAPI,
 	placement: "side" | "tab",
 	argv: readonly string[],
 	options: PlacePaneOptions,
 ): Promise<void> {
-	const words = (process.env.MULTIPLEXER ?? "").split(/\s+/u).filter((word) => word !== "");
-	const file = words[0] ?? "harness";
-	const prefix = words[0] !== undefined ? words.slice(1) : ["place"];
+	const [file = "mux", ...prefix] = (process.env.MULTIPLEXER ?? "").split(/\s+/u).filter((word) => word !== "");
 	const focusArgs = options.focus ? ["--focus"] : [];
 	const targetArgv = [...envPrefix(options.env ?? []), ...argv];
 

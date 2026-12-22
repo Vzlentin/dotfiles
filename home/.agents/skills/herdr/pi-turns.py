@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print the last N user and assistant text messages of a Pi session or hc terminal."""
+"""Print the last N user and assistant text messages of a Pi session or Herdr pane."""
 
 import json
 import os
@@ -7,17 +7,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-HC_TIMEOUT_SECONDS = 10
+HERDR_TIMEOUT_SECONDS = 10
 
 
 def sessions_root() -> Path:
     base = os.environ.get("PI_CODING_AGENT_DIR")
     root = Path(base).expanduser() if base else Path.home() / ".pi" / "agent"
     return root / "sessions"
-
-
-def slug_of_cwd(cwd: str) -> str:
-    return "--" + cwd.strip("/").replace("/", "-") + "--"
 
 
 def safe_mtime(path: Path) -> float:
@@ -27,13 +23,6 @@ def safe_mtime(path: Path) -> float:
         return 0.0
 
 
-def safe_resolve(path: Path) -> Path | None:
-    try:
-        return path.resolve()
-    except OSError:
-        return None
-
-
 def is_existing_file(path: Path) -> bool:
     try:
         return path.is_file()
@@ -41,76 +30,38 @@ def is_existing_file(path: Path) -> bool:
         return False
 
 
-def current_session_path() -> Path | None:
-    raw = os.environ.get("PI_SESSION_FILE", "")
-    if not raw:
-        return None
-    return safe_resolve(Path(raw).expanduser())
-
-
-def resolve_from_hc(target: str, root: Path) -> tuple[Path | None, str | None]:
+def session_of_pane(pane_id: str) -> str:
+    """Return the session path or ID that Herdr's Pi integration reported for the pane."""
     try:
         proc = subprocess.run(
-            ["hc", "get", target],
+            ["herdr", "pane", "get", pane_id],
             capture_output=True,
             text=True,
-            timeout=HC_TIMEOUT_SECONDS,
+            timeout=HERDR_TIMEOUT_SECONDS,
             check=False,
         )
-    except FileNotFoundError:
-        return None, "hc not found on PATH"
-    except subprocess.TimeoutExpired:
-        raise SystemExit(f"hc get timed out after {HC_TIMEOUT_SECONDS}s for {target}")
-    except OSError as error:
-        return None, f"failed to run hc: {error}"
-
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise SystemExit(f"could not run herdr: {error}")
     if proc.returncode != 0:
-        detail = proc.stderr.strip() or proc.stdout.strip() or f"exit {proc.returncode}"
-        return None, f"hc get failed: {detail}"
+        raise SystemExit(f"herdr pane get failed: {proc.stderr.strip() or proc.returncode}")
 
-    try:
-        info = json.loads(proc.stdout)
-    except json.JSONDecodeError as error:
-        raise SystemExit(f"invalid JSON from hc get {target}: {error}")
-
-    if not isinstance(info, dict):
-        raise SystemExit(f"unexpected JSON from hc get {target}")
-
-    foreground = info.get("foreground")
-    cwd = (foreground.get("cwd") if isinstance(foreground, dict) else None) or info.get("cwd")
-    if not cwd:
-        raise SystemExit(f"no cwd found for terminal {target}")
-
-    folder = root / slug_of_cwd(cwd)
-    current = current_session_path()
-    own_term = os.environ.get("HC_TERMINAL_ID", "")
-    candidates = [
-        p
-        for p in folder.glob("*.jsonl")
-        if target == own_term or current is None or safe_resolve(p) != current
-    ]
-    candidates.sort(key=safe_mtime, reverse=True)
-    if not candidates:
-        raise SystemExit(f"no session file in {folder}")
-    return candidates[0], None
+    session = json.loads(proc.stdout)["result"]["pane"].get("agent_session")
+    if session is None or session["agent"] != "pi":
+        raise SystemExit(f"no Pi session in pane {pane_id}")
+    return session["value"]
 
 
 def resolve_session(target: str) -> Path:
     path = Path(target).expanduser()
     if is_existing_file(path):
         return path
+    if ":" in target:
+        return resolve_session(session_of_pane(target))
 
-    root = sessions_root()
-    hc_path, hc_error = resolve_from_hc(target, root)
-    if hc_path is not None:
-        return hc_path
-
-    matches = sorted(root.glob(f"*/*{target}*.jsonl"), key=safe_mtime, reverse=True)
-    if matches:
-        return matches[0]
-
-    detail = f" ({hc_error})" if hc_error else ""
-    raise SystemExit(f"no session or terminal found for {target}{detail}")
+    matches = sorted(sessions_root().glob(f"*/*{target}*.jsonl"), key=safe_mtime, reverse=True)
+    if not matches:
+        raise SystemExit(f"no session found for {target}")
+    return matches[0]
 
 
 def active_branch(rows: list[dict]) -> list[dict]:
@@ -166,7 +117,7 @@ def read_rows(session_path: Path) -> list[dict]:
 def main(argv: list[str]) -> int:
     if len(argv) < 2 or argv[1] in ("-h", "--help"):
         print(
-            "Usage: pi-turns.py <hc-terminal | session-id | path.jsonl> [count=6]",
+            "Usage: pi-turns.py <pane-id | session-id | path.jsonl> [count=6]",
             file=sys.stderr,
         )
         return 2

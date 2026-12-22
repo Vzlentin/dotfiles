@@ -4,7 +4,7 @@
  * box. When the editor fails or the pane closes, the kept prompt goes back in the box. A second `ctrl+shift+g` while
  * the pane is open opens no pane: it ends the wait and puts the kept prompt back, so a pane that wrote no code, such as
  * one killed with `kill -9`, does not hold the prompt. The files stay for an editor that is still open. `MULTIPLEXER`,
- * or `harness place` when unset, opens the pane.
+ * or `mux` when unset, opens the pane.
  */
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
