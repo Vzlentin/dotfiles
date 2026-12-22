@@ -12,6 +12,7 @@ STOW_SHARED_DIRECTORIES=(
     .local/bin
     .agents
     .agents/skills
+    .claude
     .pi
     .pi/agent
     .pi/agent/extensions

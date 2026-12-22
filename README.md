@@ -27,7 +27,7 @@ The bootstrap does not install a browser. The `web-search` skill needs Chrome, B
 
 ## Layout
 
-GNU Stow links `home/` into `$HOME`. Shared directories (`.config`, `.config/git`, `.config/fish`, `.config/fish/conf.d`, `.config/herdr`, `.local/bin`, `.agents/skills`, `.pi/agent`, `.pi/agent/extensions`, `.pi/agent/prompts`) remain real directories so untracked local files and tool-managed files coexist with stowed links. Ignore rules live in `home/.stow-local-ignore`.
+GNU Stow links `home/` into `$HOME`. Shared directories (`.config`, `.config/git`, `.config/fish`, `.config/fish/conf.d`, `.config/herdr`, `.local/bin`, `.agents/skills`, `.claude`, `.pi/agent`, `.pi/agent/extensions`, `.pi/agent/prompts`) remain real directories so untracked local files and tool-managed files coexist with stowed links. Ignore rules live in `home/.stow-local-ignore`.
 
 | Path | Contents |
 | --- | --- |
@@ -37,6 +37,7 @@ GNU Stow links `home/` into `$HOME`. Shared directories (`.config`, `.config/git
 | `~/.config/rex/` | Rex Lua entrypoint (`init.lua`), modules (`rex_config/`), and `macos-defaults.conf` |
 | `~/.config/` | bat, Ghostty, Git, Herdr, Neovim, Starship, Workflows |
 | `~/.local/bin/` | Helper scripts (`dot`, `ghme`, `theme-sync`, `mux`) |
+| `~/.claude/settings.json` | Claude Code settings |
 | `~/.pi/agent/` | Pi settings, keybindings, prompts, and local extensions |
 | `~/.agents/skills/` | Shared agent skills |
 | `~/AGENTS.md` | Personal agent rules loaded in every directory under `$HOME` |
@@ -86,7 +87,7 @@ Run `pi update --extensions` to update packages listed in `settings.json`. `10-p
 
 Herdr reports Pi state through its own extension. `herdr integration install pi` writes it to `~/.pi/agent/extensions/` outside this repository.
 
-`home/.agents/skills/` holds private [Agent Skills](https://agentskills.io/) and local forks. The `skills` component installs public skills with `npx skills` (`show-me`, `artifacts`, `writing-pr`, `chief-of-staff`, `multiplexer`, and `dia` on macOS from [Vzlentin/skills](https://github.com/Vzlentin/skills), plus `handoff`, `librarian`, and `better-github-skill`). Existing skills in `~/.agents/skills/` stay untouched. Use `/skill:<name>` to load a skill explicitly.
+`home/.agents/skills/` holds private [Agent Skills](https://agentskills.io/) and local forks. The `skills` component installs public skills with `npx skills` (`show-me`, `artifacts`, `writing-pr`, `chief-of-staff`, `multiplexer`, and `dia` on macOS from [Vzlentin/skills](https://github.com/Vzlentin/skills), plus `handoff`, `librarian`, and `better-github-skill`). It also links the skills in `CLAUDE_SKILLS` (`dot/lib/components/skills.sh`) into `~/.claude/skills/`, because Claude Code does not read `~/.agents/skills/`. Existing skills stay untouched. Use `/skill:<name>` to load a skill explicitly.
 
 The Ghostty theme files are the single source of truth for colors: `theme = light:desert-light,dark:desert-dark` in `home/.config/ghostty/config`, with the themes under `home/.config/ghostty/themes/`. Pi (`theme = "system"`), Bat (`--theme=ansi`), and Starship follow the terminal palette. `theme-sync` copies the themes to the tools that need them: Herdr's custom themes (Pi `system` colors), Neovim's `lua/theme_colors.lua`, a Windows Terminal fragment on WSL that sets the schemes on every profile, and Rex on macOS. `dot init` and `dot update` run it (component `theme`). After a theme change, run `theme-sync` and commit the generated files.
 

@@ -4,6 +4,9 @@ __define_component skills all optional no "Agent skills"
 
 DOT_SKILL_LOCK="${XDG_STATE_HOME}/skills/.skill-lock.json"
 
+# Claude Code reads ~/.claude/skills and not ~/.agents/skills. It gets only these skills.
+CLAUDE_SKILLS=(artifacts better-github-skill handoff multiplexer show-me vault)
+
 __wanted_skills() {
     printf '%s %s\n' "Vzlentin/skills" "show-me"
     printf '%s %s\n' "Vzlentin/skills" "artifacts"
@@ -101,8 +104,23 @@ __sync_skills() {
     return "$status"
 }
 
+__link_claude_skills() {
+    local skill link
+    mkdir -p "${HOME}/.claude/skills" || return 1
+    for skill in "${CLAUDE_SKILLS[@]}"; do
+        link="${HOME}/.claude/skills/${skill}"
+        if [[ ! -e "$link" && -e "${HOME}/.agents/skills/${skill}" ]]; then
+            ln -sfn "../../.agents/skills/${skill}" "$link" || return 1
+            __print_success "Linked ~/.claude/skills/${skill}"
+        fi
+    done
+}
+
 component_skills_install() {
-    __sync_skills
+    local status=0
+    __sync_skills || status=1
+    __link_claude_skills || status=1
+    return "$status"
 }
 
 __skill_is_present() {
@@ -111,6 +129,12 @@ __skill_is_present() {
 }
 
 component_skills_check() {
+    local claude_skill
+    for claude_skill in "${CLAUDE_SKILLS[@]}"; do
+        __doctor_check --warn --hint "run: ${SCRIPT_NAME} init --only skills" \
+            "Claude Code has skill '${claude_skill}'" test -e "${HOME}/.claude/skills/${claude_skill}"
+    done
+
     __doctor_check --warn --hint "install Node via packages or linux_extras" "npx is installed" __command_exists npx || return 0
 
     local wanted repository skill
