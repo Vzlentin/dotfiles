@@ -31,7 +31,8 @@ return {
         opts = {
             move = { at_edge = "stop" },
             mux = {
-                backend = { "smart-splits-backend-rex" },
+                -- Herdr first: its panes inherit REX_BLOCK when it runs inside Rex.
+                backend = { "smart-splits-backend-herdr", "smart-splits-backend-rex" },
             },
         },
         keys = {

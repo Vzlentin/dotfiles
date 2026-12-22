@@ -98,7 +98,7 @@ The Ghostty theme files are the single source of truth for colors: `theme = ligh
 
 | Key | Action |
 | --- | --- |
-| `Ctrl+h/j/k/l` | Move between Neovim windows and Rex panes (`smart-splits.nvim`) |
+| `Ctrl+h/j/k/l` | Move between Neovim windows and Herdr or Rex panes (`smart-splits.nvim`) |
 | `-` | Open parent directory (`oil.nvim`) |
 | `Space e` / `Cmd+B` | File tree (`H` hidden, `I` ignored) |
 | `Space Space` | Find files |

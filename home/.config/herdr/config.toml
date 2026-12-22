@@ -110,6 +110,31 @@ type = "plugin_action"
 description = "smart rename current tab"
 command = "tab-smart-rename.rename-now"
 
+# Vim-aware navigation, the same as home/.config/rex/rex_config/smart_splits.lua.
+[[keys.command]]
+key = "ctrl+h"
+type = "shell"
+description = "navigate left (Neovim and panes)"
+command = "~/.config/herdr/navigate.sh h"
+
+[[keys.command]]
+key = "ctrl+j"
+type = "shell"
+description = "navigate down (Neovim and panes)"
+command = "~/.config/herdr/navigate.sh j"
+
+[[keys.command]]
+key = "ctrl+k"
+type = "shell"
+description = "navigate up (Neovim and panes)"
+command = "~/.config/herdr/navigate.sh k"
+
+[[keys.command]]
+key = "ctrl+l"
+type = "shell"
+description = "navigate right (Neovim and panes)"
+command = "~/.config/herdr/navigate.sh l"
+
 [ui]
 # Smart Rename names new tabs. A typed name would lock the tab.
 prompt_new_tab_name = false
