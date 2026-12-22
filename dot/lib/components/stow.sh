@@ -147,6 +147,33 @@ __clean_repo_home_symlinks() {
     fi
 }
 
+# True when every file under a directory is a symlink into $DOTFILES_DIR/home/.
+__holds_only_repo_links() {
+    local directory="$1" entry
+    while IFS= read -r -d '' entry; do
+        __symlink_points_into_repo_home "$entry" || return 1
+    done < <(find "$directory" ! -type d -print0)
+}
+
+# Codex ignores a skill whose SKILL.md is a symlink, so the skill folder must be the link.
+# Stow only links a folder that does not exist yet.
+__clear_skill_folders_of_links() {
+    local source target
+    for source in "${HOME_DIR}"/.agents/skills/*/; do
+        target="${HOME}/.agents/skills/$(basename "$source")"
+        if [[ -d "$target" && ! -L "$target" ]] && __holds_only_repo_links "$target"; then
+            rm -r "$target" || return 1
+        fi
+    done
+}
+
+__skill_folders_are_links() {
+    local source
+    for source in "${HOME_DIR}"/.agents/skills/*/; do
+        [[ -L "${HOME}/.agents/skills/$(basename "$source")" ]] || return 1
+    done
+}
+
 __backup_stow_conflicts() {
     local conflicts
     conflicts="$(stow -n -R -v -d "$DOTFILES_DIR" -t "$HOME" home 2>&1 \
@@ -213,6 +240,7 @@ __stow_dotfiles() {
         return 1
     }
     __clean_repo_home_symlinks
+    __clear_skill_folders_of_links || return 1
     __backup_stow_conflicts || {
         __print_error "Failed to stow dotfiles: blocking files remain"
         return 1
@@ -236,6 +264,8 @@ component_stow_check() {
     __doctor_check --hint "run: ${SCRIPT_NAME} init --only packages" "GNU Stow is installed" __command_exists stow || return 1
     __doctor_check --warn --hint "run: ${SCRIPT_NAME} stow" \
         "Shared stow directories are real directories" __shared_stow_directories_are_real
+    __doctor_check --warn --hint "move your own files out of the skill folders in ~/.agents/skills, then run: ${SCRIPT_NAME} stow" \
+        "Skill folders are symlinks" __skill_folders_are_links
     __doctor_check --warn --hint "run: ${SCRIPT_NAME} stow" \
         "${HOME}/.config/fish/config.fish resolves into dotfiles repo" __path_is_stowed .config/fish/config.fish
     __doctor_check --warn --hint "run: ${SCRIPT_NAME} stow" \
