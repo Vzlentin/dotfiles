@@ -80,13 +80,15 @@ The `claude`, `codex`, and `agy` abbreviations expand to the same commands with 
 - `git-browse/`: `/gitbrowse` command to open the current repository or file on its Git forge
 - `vc/`: `/vc` command and `ctrl+shift+y` shortcut to move through the blocks of agent messages and copy one
 
-[mux](https://github.com/Vzlentin/mux) brings `/retrofork` and the `ctrl+g` prompt editor as a Pi package. The `mux` component of `dot` installs its commands, `mux` and `recall`.
+[mux](https://github.com/Vzlentin/mux) brings `/retrofork` and the `ctrl+g` prompt editor as a Pi package. The `mux` component of `dot` installs its command and its skills, `multiplexer` and `retro`.
+
+[recall](https://github.com/Vzlentin/recall) searches the sessions of all agents. The `recall` component of `dot` installs its command, and its hooks in Pi, Claude Code and Antigravity.
 
 Run `pi update --extensions` to update packages listed in `settings.json`. `10-paths.fish` puts Pi's managed launcher (`~/.pi/agent/bin`) on `PATH` after `~/.local/bin`.
 
 Herdr reports Pi state through its own extension. `herdr integration install pi` writes it to `~/.pi/agent/extensions/` outside this repository.
 
-`home/.agents/skills/` holds private [Agent Skills](https://agentskills.io/) and local forks. The `skills` component installs public skills with `npx skills` (`show-me`, `artifacts`, `writing-pr`, and `dia` on macOS from [Vzlentin/skills](https://github.com/Vzlentin/skills), `multiplexer` from [Vzlentin/mux](https://github.com/Vzlentin/mux), plus `librarian` and `better-github-skill`). It also links the skills in `CLAUDE_SKILLS` (`dot/lib/components/skills.sh`) into `~/.claude/skills/`, because Claude Code does not read `~/.agents/skills/`. Existing skills stay untouched. Use `/skill:<name>` to load a skill explicitly.
+`home/.agents/skills/` holds private [Agent Skills](https://agentskills.io/) and local forks. The `skills` component installs public skills with `npx skills` (`show-me`, `artifacts`, `writing-pr`, and `dia` on macOS from [Vzlentin/skills](https://github.com/Vzlentin/skills), plus `librarian` and `better-github-skill`). It also links the skills in `CLAUDE_SKILLS` (`dot/lib/components/skills.sh`) into `~/.claude/skills/`, because Claude Code does not read `~/.agents/skills/`. Existing skills stay untouched. Use `/skill:<name>` to load a skill explicitly.
 
 The Ghostty theme files are the single source of truth for colors: `theme = light:desert-light,dark:desert-dark` in `home/.config/ghostty/config`, with the themes under `home/.config/ghostty/themes/`. Pi (`theme = "system"`), Bat (`--theme=ansi`), and Starship follow the terminal palette. `theme-sync` copies the themes to the tools that need them: Herdr's custom themes (Pi `system` colors), Neovim's `lua/theme_colors.lua`, a Windows Terminal fragment on WSL that sets the schemes on every profile, and Rex on macOS. `dot init` and `dot update` run it (component `theme`). After a theme change, run `theme-sync` and commit the generated files.
 

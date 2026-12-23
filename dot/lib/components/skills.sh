@@ -5,13 +5,12 @@ __define_component skills all optional no "Agent skills"
 DOT_SKILL_LOCK="${XDG_STATE_HOME}/skills/.skill-lock.json"
 
 # Claude Code reads ~/.claude/skills and not ~/.agents/skills. It gets only these skills.
-CLAUDE_SKILLS=(artifacts better-github-skill multiplexer show-me)
+CLAUDE_SKILLS=(artifacts better-github-skill show-me)
 
 __wanted_skills() {
     printf '%s %s\n' "Vzlentin/skills" "show-me"
     printf '%s %s\n' "Vzlentin/skills" "artifacts"
     printf '%s %s\n' "Vzlentin/skills" "writing-pr"
-    printf '%s %s\n' "Vzlentin/mux" "multiplexer"
     printf '%s %s\n' "mitsuhiko/agent-stuff" "librarian"
     printf '%s %s\n' "AVGVSTVS96/better-github-skill" "better-github-skill"
     if [[ "$DOT_OS" == "darwin" ]]; then

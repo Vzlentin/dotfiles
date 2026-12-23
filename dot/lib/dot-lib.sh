@@ -14,6 +14,8 @@ source "${DOT_LIB_DIR}/output.sh"
 source "${DOT_LIB_DIR}/platform.sh"
 # shellcheck source=download.sh
 source "${DOT_LIB_DIR}/download.sh"
+# shellcheck source=checkout.sh
+source "${DOT_LIB_DIR}/checkout.sh"
 # shellcheck source=defaults.sh
 source "${DOT_LIB_DIR}/defaults.sh"
 # shellcheck source=run-lock.sh
