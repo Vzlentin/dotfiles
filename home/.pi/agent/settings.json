@@ -12,7 +12,7 @@
     "https://github.com/Vzlentin/mux",
     "https://github.com/Vzlentin/pi-black",
     "https://github.com/Vzlentin/pi-ipython",
-    "npm:pi-autoresearch"
+    "https://github.com/Vzlentin/pi-autoresearch"
   ],
   "tuiMode": "fullscreen",
   "defaultTools": [
@@ -33,7 +33,8 @@
     }
   },
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-autoresearch\",\"scope\":\"user\"}": "2.4.0"
+    "{\"source\":\"npm:pi-autoresearch\",\"scope\":\"user\"}": "2.4.0",
+    "{\"source\":\"https://github.com/Vzlentin/pi-autoresearch\",\"scope\":\"user\"}": "2.4.0"
   },
   "radiusIntroShown": true,
   "modelThinkingLevels": {
