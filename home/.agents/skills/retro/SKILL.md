@@ -13,12 +13,19 @@ Run a retrospective on a coding session. Find changes to the coding agent's **en
 1. Read the `agents-md` skill. Its placement rules decide where each candidate lives: a check, a doc behind a pointer, a skill, or a line in an `AGENTS.md`.
 
 2. Read the primary sources of the session that the arguments name:
-   - **No argument**: the current session, `$PI_SESSION_FILE`. Read it with `echo $PI_SESSION_FILE` in bash and pass the path to Python: the `ipython` kernel can hold the value of an older session.
-   - **A session file or ID**: Pi keeps sessions in `~/.pi/agent/sessions/`, one folder per working directory, as `<timestamp>_<session-id>.jsonl`.
-   - **A topic**: find the session with `projects` `memory` search (in `codemode`), or `rg` on `~/.pi/agent/sessions/`. Ask the user when more than one session matches.
-   - **recent**: run `python3 {baseDir}/scan.py`. It counts known failures over the sessions of the last 14 days, and lists the sessions with the most. Review the patterns that come back, with those sessions as evidence.
+   - **No argument, or only a focus**: the current session. Get its file or ID with `echo` in bash, from the variable of the agent that you are (see the table). In Pi, pass the path to Python: the `ipython` kernel can hold the value of an older session.
+   - **A session file or ID**: find the file with the table. Text after it is the focus of the retro.
 
-   Parse the sources in the `ipython` tool. Most evidence is in the tool calls and their results (errors, large outputs, repeated reads), the `usage` of each assistant message, and the user's corrections. A `query` summary leaves out tool results, so read the sources directly. This step is done when you can state the session's goal, its outcome, and each point where it lost time, tokens or correctness.
+     | Agent | Current session | File of a session |
+     |---|---|---|
+     | Pi | `$PI_SESSION_FILE` | `~/.pi/agent/sessions/*/*_<id>.jsonl` |
+     | Claude Code | `$CLAUDE_CODE_SESSION_ID` | `~/.claude/projects/*/<id>.jsonl` |
+     | Antigravity | `$ANTIGRAVITY_CONVERSATION_ID` | `~/.gemini/antigravity-cli/brain/<id>/.system_generated/logs/transcript_full.jsonl` |
+
+   - **A topic**: find the session with `projects` `memory` search (in `codemode`), or `rg` on `~/.pi/agent/sessions/`. Ask the user when more than one session matches.
+   - **recent**: run `python3 {baseDir}/scan.py`. It counts known failures over the Pi sessions of the last 14 days, and lists the sessions with the most. Review the patterns that come back, with those sessions as evidence.
+
+   Parse the sources in the `ipython` tool, or with `python3` when you do not have it. Most evidence is in the tool calls and their results (errors, large outputs, repeated reads), the `usage` of each assistant message, and the user's corrections. A `query` summary leaves out tool results, so read the sources directly. This step is done when you can state the session's goal, its outcome, and each point where it lost time, tokens or correctness.
 
 3. Look for candidates in these categories:
    - **Navigation**: how easily did the agent find the right files? Are there hidden dependencies between files? Would a **navigation pointer** take the agent there directly? _Use when_ the session took a long time to find a piece of information.
