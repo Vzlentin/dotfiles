@@ -3,5 +3,7 @@
   "tui.altScreen.previousPrompt": "ctrl+j",
   "tui.altScreen.nextPrompt": "ctrl+k",
   "app.session.rename": "ctrl+e",
-  "app.message.followUp": "alt+enter"
+  "app.message.followUp": "alt+enter",
+  "app.editor.external": [],
+  "tui.altScreen.searchNext": "enter"
 }
