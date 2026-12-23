@@ -9,6 +9,7 @@
   "subagentThinkingLevel": "medium",
   "followUpMode": "all",
   "packages": [
+    "https://github.com/Vzlentin/mux",
     "https://github.com/Vzlentin/pi-black",
     "https://github.com/Vzlentin/pi-ipython",
     "npm:pi-autoresearch"

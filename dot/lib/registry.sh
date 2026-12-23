@@ -10,6 +10,7 @@ DOT_COMPONENT_ORDER=(
     python_tools
     skills
     orda
+    mux
     fish
 )
 

@@ -36,7 +36,7 @@ GNU Stow links `home/` into `$HOME`. Shared directories (`.config`, `.config/git
 | `~/.config/fish/` | Fish configuration (`config.fish`, `conf.d/`, `functions/`) |
 | `~/.config/rex/` | Rex Lua entrypoint (`init.lua`), modules (`rex_config/`), and `macos-defaults.conf` |
 | `~/.config/` | bat, Ghostty, Git, Herdr, Neovim, Starship, Workflows |
-| `~/.local/bin/` | Helper scripts (`dot`, `ghme`, `theme-sync`, `mux`) |
+| `~/.local/bin/` | Helper scripts (`dot`, `ghme`, `theme-sync`) |
 | `~/.claude/settings.json` | Claude Code settings |
 | `~/.pi/agent/` | Pi settings, keybindings, prompts, and local extensions |
 | `~/.agents/skills/` | Shared agent skills |
@@ -79,15 +79,15 @@ The `claude`, `codex`, and `agy` abbreviations expand to the same commands with 
 - `continue-after-compaction.ts`: resumes the active task automatically after compaction
 - `pi-cloak/`: masks configured secret patterns from `home/.pi/agent/cloak.json` when tools read files
 - `git-browse/`: `/gitbrowse` command to open the current repository or file on its Git forge
-- `retrofork.ts`: `/retrofork [<prompt>]` command to fork the session into a pane beside it and run the `retro` skill there
-- `sideprompt.ts`: `ctrl+shift+g` shortcut to edit the prompt in `$EDITOR` in a pane beside Pi
 - `vc/`: `/vc` command and `ctrl+shift+y` shortcut to move through the blocks of agent messages and copy one
+
+[mux](https://github.com/Vzlentin/mux) brings `/retrofork` and the `ctrl+shift+g` prompt editor as a Pi package. The `mux` component of `dot` installs its commands, `mux` and `recall`.
 
 Run `pi update --extensions` to update packages listed in `settings.json`. `10-paths.fish` puts Pi's managed launcher (`~/.pi/agent/bin`) on `PATH` after `~/.local/bin`.
 
 Herdr reports Pi state through its own extension. `herdr integration install pi` writes it to `~/.pi/agent/extensions/` outside this repository.
 
-`home/.agents/skills/` holds private [Agent Skills](https://agentskills.io/) and local forks. The `skills` component installs public skills with `npx skills` (`show-me`, `artifacts`, `writing-pr`, `chief-of-staff`, `multiplexer`, and `dia` on macOS from [Vzlentin/skills](https://github.com/Vzlentin/skills), plus `handoff`, `librarian`, and `better-github-skill`). It also links the skills in `CLAUDE_SKILLS` (`dot/lib/components/skills.sh`) into `~/.claude/skills/`, because Claude Code does not read `~/.agents/skills/`. Existing skills stay untouched. Use `/skill:<name>` to load a skill explicitly.
+`home/.agents/skills/` holds private [Agent Skills](https://agentskills.io/) and local forks. The `skills` component installs public skills with `npx skills` (`show-me`, `artifacts`, `writing-pr`, `chief-of-staff`, and `dia` on macOS from [Vzlentin/skills](https://github.com/Vzlentin/skills), `multiplexer` from [Vzlentin/mux](https://github.com/Vzlentin/mux), plus `handoff`, `librarian`, and `better-github-skill`). It also links the skills in `CLAUDE_SKILLS` (`dot/lib/components/skills.sh`) into `~/.claude/skills/`, because Claude Code does not read `~/.agents/skills/`. Existing skills stay untouched. Use `/skill:<name>` to load a skill explicitly.
 
 The Ghostty theme files are the single source of truth for colors: `theme = light:desert-light,dark:desert-dark` in `home/.config/ghostty/config`, with the themes under `home/.config/ghostty/themes/`. Pi (`theme = "system"`), Bat (`--theme=ansi`), and Starship follow the terminal palette. `theme-sync` copies the themes to the tools that need them: Herdr's custom themes (Pi `system` colors), Neovim's `lua/theme_colors.lua`, a Windows Terminal fragment on WSL that sets the schemes on every profile, and Rex on macOS. `dot init` and `dot update` run it (component `theme`). After a theme change, run `theme-sync` and commit the generated files.
 
