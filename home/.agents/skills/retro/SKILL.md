@@ -25,7 +25,7 @@ Run a retrospective on a coding session. Find changes to the coding agent's **en
    - **A topic**: find the session ID with `recall search`, or `rg` on the folders in the table. Then find its file with the table. Ask the user when more than one session matches.
    - **recent**: run `python3 {baseDir}/scan.py`. It counts known failures over the Pi sessions of the last 14 days, and lists the sessions with the most. Review the patterns that come back, with those sessions as evidence.
 
-   Parse the sources in the `ipython` tool, or with `python3` when you do not have it. Most evidence is in the tool calls and their results (errors, large outputs, repeated reads), the `usage` of each assistant message, and the user's corrections. A `query` summary leaves out tool results, so read the sources directly. This step is done when you can state the session's goal, its outcome, and each point where it lost time, tokens or correctness.
+   Parse the sources in the `ipython` tool, or with `python3` when you do not have it. Most evidence is in the tool calls and their results (errors, large outputs, repeated reads), the `usage` of each assistant message, and the user's corrections. Read the sources directly. This step is done when you can state the session's goal, its outcome, and each point where it lost time, tokens or correctness.
 
 3. Look for candidates in these categories:
    - **Navigation**: how easily did the agent find the right files? Are there hidden dependencies between files? Would a **navigation pointer** take the agent there directly? _Use when_ the session took a long time to find a piece of information.
