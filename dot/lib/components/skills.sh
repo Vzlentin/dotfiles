@@ -11,7 +11,6 @@ __wanted_skills() {
     printf '%s %s\n' "Vzlentin/skills" "show-me"
     printf '%s %s\n' "Vzlentin/skills" "artifacts"
     printf '%s %s\n' "Vzlentin/skills" "writing-pr"
-    printf '%s %s\n' "Vzlentin/skills" "chief-of-staff"
     printf '%s %s\n' "Vzlentin/mux" "multiplexer"
     printf '%s %s\n' "mattpocock/skills" "handoff"
     printf '%s %s\n' "mitsuhiko/agent-stuff" "librarian"

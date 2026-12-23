@@ -9,7 +9,6 @@ DOT_COMPONENT_ORDER=(
     theme
     python_tools
     skills
-    orda
     mux
     fish
 )

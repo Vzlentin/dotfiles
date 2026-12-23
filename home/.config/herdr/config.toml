@@ -25,9 +25,6 @@ rename_tab = "prefix+comma"
 # prefix+g is taken by the "lazygit split" command below.
 goto = "prefix+f"
 
-# prefix+w is taken by the "workflows" popup command below.
-workspace_picker = ""
-
 [[keys.command]]
 key = "prefix+t"
 type = "popup"
@@ -68,19 +65,6 @@ pane=$("$h" pane split "$src" --direction right --ratio 0.17 --no-focus | jq -r 
 [ -n "$pane" ] || exit 0
 "$h" pane swap --source-pane "$pane" --target-pane "$src" >/dev/null
 "$h" pane run "$pane" "exec lazygit"
-'''
-
-[[keys.command]]
-key = "prefix+w"
-type = "popup"
-description = "attach to an agent of a workflows run"
-command = '''
-command -v workflows >/dev/null 2>&1 || exit 0
-id=$(workflows list --pick) || exit 0
-[ -n "$id" ] || exit 0
-c=$(workflows show "$id" --pick) || exit 0
-[ -n "$c" ] || exit 0
-HERDR_PANE_ID="$HERDR_ACTIVE_PANE_ID" workflows attach "$id" --conversation "$c" || { printf 'Press Enter to close'; read -r _; }
 '''
 
 [[keys.command]]
