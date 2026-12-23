@@ -1,8 +1,13 @@
 ## Memory
 
-- Before you state a past decision, a rule or who said it, run `recall search WORDS` (try French and English), then `recall read SESSION LINE` for the context. Quote the line with its date. If two lines conflict, show both. If you find nothing, say so.
-- A memory note keeps a fact, a decision or a lesson, and points to its record (an item, a parley). Run IDs, branches and SHAs stay in the board and Git: a note is not a status log.
-- Never edit or delete anything under a memory directory: the `memory` tool manages it.
+`recall` is the memory. It searches the raw lines of my Pi, Claude Code and Antigravity sessions.
+
+- Search before you state a past decision, a rule or who said it. Search also when I refer to work that you cannot see, and before you ask me a question that I may have answered.
+- Run `recall search WORDS` with a few distinctive words, in French and in English. Narrow with `--who user`, `--since DATE` or `--newest`. Then run `recall read SESSION LINE`: a line without its context misleads.
+- Quote the line with its date. If two lines conflict, show both. If you find nothing, say so.
+- Only a `user` line shows what I decided. An `agent` line is a claim. Both are as old as their date: check the current state in the code.
+- A search asks only the store of the current folder, so that client lines stay with the client. Do not go to another folder to search its store unless I ask.
+- Do not write memory notes or session summaries: the raw lines are already kept. When a lesson must become a rule, propose the change to an `AGENTS.md`, a skill or a check.
 
 ## Communication
 
