@@ -47,7 +47,7 @@ GNU Stow links `home/` into `$HOME`. Shared directories (`.config`, `.config/git
 Fish defaults guard environment variables with `set -q`, so existing values always win. Put machine-specific environment variables, paths, secrets, and interactive helpers in `~/.config/fish/conf.d/local.fish`. Put local Git identity or overrides in `~/.config/git/config.local`. Neither file is tracked.
 
 ```fish
-set -gx VAULT "$HOME/vault/Val"
+set -gx EDITOR nvim
 ```
 
 ## Shell
@@ -71,7 +71,6 @@ The `claude`, `codex`, and `agy` abbreviations expand to the same commands with 
 `home/.pi/agent/` is the global [Pi](https://pi.dev/) configuration. Local extensions under `home/.pi/agent/extensions/`:
 
 - `clear.ts`: `/clear` command
-- `vault.ts`: `/vault` command
 - `env-autocomplete.ts`: `$NAME` environment-variable path completion
 - `minimal-footer/`: compact status footer
 - `nested-skills.ts`: `.agents/skills/` discovery up the directory tree (deepest skill wins)

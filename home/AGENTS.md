@@ -1,7 +1,7 @@
 ## Memory
 
 - Before you state a past decision, a rule or who said it, run `recall search WORDS` (try French and English), then `recall read SESSION LINE` for the context. Quote the line with its date. If two lines conflict, show both. If you find nothing, say so.
-- A memory note keeps a fact, a decision or a lesson, and points to its record (a vault note, an item, a parley). Run IDs, branches and SHAs stay in the board, Git and the vault: a note is not a status log.
+- A memory note keeps a fact, a decision or a lesson, and points to its record (an item, a parley). Run IDs, branches and SHAs stay in the board and Git: a note is not a status log.
 - Never edit or delete anything under a memory directory: the `memory` tool manages it.
 
 ## Communication

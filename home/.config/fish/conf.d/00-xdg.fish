@@ -7,8 +7,6 @@ set -q XDG_DATA_HOME; or set -gx XDG_DATA_HOME "$HOME/.local/share"
 set -q XDG_STATE_HOME; or set -gx XDG_STATE_HOME "$HOME/.local/state"
 set -q SHELL_SESSIONS_DISABLE; or set -gx SHELL_SESSIONS_DISABLE 1
 
-set -q VAULT; or set -gx VAULT "$HOME/vault"
-
 set -q AZURE_CONFIG_DIR; or set -gx AZURE_CONFIG_DIR "$XDG_CONFIG_HOME/azure"
 set -q DOCKER_CONFIG; or set -gx DOCKER_CONFIG "$XDG_CONFIG_HOME/docker"
 set -q IPYTHONDIR; or set -gx IPYTHONDIR "$XDG_CONFIG_HOME/ipython"

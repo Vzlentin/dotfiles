@@ -5,7 +5,7 @@ __define_component skills all optional no "Agent skills"
 DOT_SKILL_LOCK="${XDG_STATE_HOME}/skills/.skill-lock.json"
 
 # Claude Code reads ~/.claude/skills and not ~/.agents/skills. It gets only these skills.
-CLAUDE_SKILLS=(artifacts better-github-skill handoff multiplexer show-me vault)
+CLAUDE_SKILLS=(artifacts better-github-skill handoff multiplexer show-me)
 
 __wanted_skills() {
     printf '%s %s\n' "Vzlentin/skills" "show-me"
