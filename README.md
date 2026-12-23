@@ -80,7 +80,7 @@ The `claude`, `codex`, and `agy` abbreviations expand to the same commands with 
 - `git-browse/`: `/gitbrowse` command to open the current repository or file on its Git forge
 - `vc/`: `/vc` command and `ctrl+shift+y` shortcut to move through the blocks of agent messages and copy one
 
-[mux](https://github.com/Vzlentin/mux) brings `/retrofork` and the `ctrl+shift+g` prompt editor as a Pi package. The `mux` component of `dot` installs its commands, `mux` and `recall`.
+[mux](https://github.com/Vzlentin/mux) brings `/retrofork` and the `ctrl+g` prompt editor as a Pi package. The `mux` component of `dot` installs its commands, `mux` and `recall`.
 
 Run `pi update --extensions` to update packages listed in `settings.json`. `10-paths.fish` puts Pi's managed launcher (`~/.pi/agent/bin`) on `PATH` after `~/.local/bin`.
 
