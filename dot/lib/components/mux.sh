@@ -33,7 +33,9 @@ component_mux_update() {
     if [[ -d "$checkout" ]]; then
         git -C "$checkout" pull --quiet --ff-only || return 1
     fi
-    component_mux_install
+    component_mux_install || return 1
+    # Not only when the pull brings something: on a machine where I edit mux, the new code is already there.
+    "$(__mux_checkout)/recall/service" --if-installed
 }
 
 component_mux_check() {
