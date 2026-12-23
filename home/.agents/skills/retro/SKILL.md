@@ -22,7 +22,7 @@ Run a retrospective on a coding session. Find changes to the coding agent's **en
      | Claude Code | `$CLAUDE_CODE_SESSION_ID` | `~/.claude/projects/*/<id>.jsonl` |
      | Antigravity | `$ANTIGRAVITY_CONVERSATION_ID` | `~/.gemini/antigravity-cli/brain/<id>/.system_generated/logs/transcript_full.jsonl` |
 
-   - **A topic**: find the session with `projects` `memory` search (in `codemode`), or `rg` on `~/.pi/agent/sessions/`. Ask the user when more than one session matches.
+   - **A topic**: find the session ID with `recall search`, or `rg` on the folders in the table. Then find its file with the table. Ask the user when more than one session matches.
    - **recent**: run `python3 {baseDir}/scan.py`. It counts known failures over the Pi sessions of the last 14 days, and lists the sessions with the most. Review the patterns that come back, with those sessions as evidence.
 
    Parse the sources in the `ipython` tool, or with `python3` when you do not have it. Most evidence is in the tool calls and their results (errors, large outputs, repeated reads), the `usage` of each assistant message, and the user's corrections. A `query` summary leaves out tool results, so read the sources directly. This step is done when you can state the session's goal, its outcome, and each point where it lost time, tokens or correctness.
