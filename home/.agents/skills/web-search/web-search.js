@@ -530,17 +530,18 @@ async function runDaemon() {
 // --- Output Formatting ---
 function normalizeSearchResponse(searchResponse) {
   if (Array.isArray(searchResponse)) {
-    return { results: searchResponse, source: null };
+    return { results: searchResponse, source: null, failures: [] };
   }
 
   if (searchResponse && typeof searchResponse === "object") {
     return {
       results: Array.isArray(searchResponse.results) ? searchResponse.results : [],
       source: typeof searchResponse.source === "string" ? searchResponse.source : null,
+      failures: Array.isArray(searchResponse.failures) ? searchResponse.failures : [],
     };
   }
 
-  return { results: [], source: null };
+  return { results: [], source: null, failures: [] };
 }
 
 function printSearchResults(searchResponse, resultSetId) {
@@ -713,9 +714,13 @@ async function main() {
 
     console.error(`Searching: "${query}"\n`);
     const searchResponse = await attemptSearch();
-    const { results } = normalizeSearchResponse(searchResponse);
+    const { results, failures } = normalizeSearchResponse(searchResponse);
 
     if (results.length === 0) {
+      if (failures.length > 0) {
+        console.log(`Search failed, so this is not an empty result: ${failures.join("; ")}`);
+        process.exit(1);
+      }
       console.log("No results found.");
       process.exit(0);
     }

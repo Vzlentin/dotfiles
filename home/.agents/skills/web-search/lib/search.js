@@ -297,6 +297,7 @@ export async function searchWebFromContext({
 } = {}) {
   let results = [];
   let source = "none";
+  const failures = [];
   const overallStartMs = Date.now();
 
   try {
@@ -308,6 +309,7 @@ export async function searchWebFromContext({
     const message = error instanceof Error ? error.message : String(error);
     diag(`Google search failed at ${Date.now() - overallStartMs}ms: ${message}`);
     log(`Google search failed: ${message}`);
+    failures.push(message);
   }
 
   if (results.length === 0) {
@@ -324,10 +326,11 @@ export async function searchWebFromContext({
         const message = error instanceof Error ? error.message : String(error);
         diag(`DDG failed at ${Date.now() - ddgStartMs}ms: ${message}`);
         log(`DuckDuckGo search failed: ${message}`);
+        failures.push(message);
       }
     }
   }
 
   diag(`Search complete: ${results.length} results total in ${Date.now() - overallStartMs}ms (source=${source})`);
-  return { results, source };
+  return { results, source, failures };
 }
