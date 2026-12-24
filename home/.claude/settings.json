@@ -16,6 +16,18 @@
       }
     ]
   },
+  "enabledPlugins": {
+    "cc-plugin-you-should-know@builtin": true,
+    "recall@recall": true
+  },
+  "extraKnownMarketplaces": {
+    "recall": {
+      "source": {
+        "source": "github",
+        "repo": "Vzlentin/recall"
+      }
+    }
+  },
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "medium"
@@ -28,8 +40,5 @@
     }
   },
   "skipDangerousModePermissionPrompt": true,
-  "theme": "auto",
-  "enabledPlugins": {
-    "cc-plugin-you-should-know@builtin": true
-  }
+  "theme": "auto"
 }
