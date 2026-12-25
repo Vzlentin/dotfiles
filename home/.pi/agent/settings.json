@@ -10,7 +10,7 @@
   "followUpMode": "all",
   "packages": [
     "https://github.com/Vzlentin/mux",
-    "https://github.com/Vzlentin/pi-black",
+    "https://github.com/paoloanzn/pi-black",
     "https://github.com/Vzlentin/pi-ipython",
     "https://github.com/Vzlentin/pi-autoresearch",
     "https://github.com/Vzlentin/recall"
