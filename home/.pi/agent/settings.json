@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.11.0",
+  "lastChangelogVersion": "1.12.0",
   "theme": "system",
   "externalEditor": "nvim",
   "defaultProvider": "anthropic",
@@ -13,7 +13,8 @@
     "https://github.com/paoloanzn/pi-black",
     "https://github.com/Vzlentin/pi-ipython",
     "https://github.com/Vzlentin/pi-autoresearch",
-    "https://github.com/Vzlentin/recall"
+    "https://github.com/Vzlentin/recall",
+    "../../Dev/thermoloop/extensions/pi-workflows"
   ],
   "tuiMode": "fullscreen",
   "defaultTools": [
