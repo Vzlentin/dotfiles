@@ -96,6 +96,13 @@ return {
             }
 
             local servers = {
+                blood = {
+                    cmd = { "blood", "lsp" },
+                    filetypes = { "blood" },
+                    -- Nested lists rank the markers: workspace members attach at the workspace root.
+                    root_markers = { { "workspace.blood" }, { "package.blood" }, { ".git" } },
+                    workspace_required = true,
+                },
                 ty = {},
                 ruff = {},
                 vtsls = {

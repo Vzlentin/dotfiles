@@ -1,5 +1,6 @@
 local wanted = {
     "bash",
+    "blood",
     "css",
     "diff",
     "dockerfile",
@@ -37,6 +38,16 @@ return {
         lazy = false,
         build = ":TSUpdate",
         config = function()
+            -- nvim-treesitter does not list Blood. It reloads its parser list before each install.
+            vim.api.nvim_create_autocmd("User", {
+                group = vim.api.nvim_create_augroup("dotfiles-treesitter", { clear = true }),
+                pattern = "TSUpdate",
+                callback = function()
+                    require("nvim-treesitter.parsers").blood = {
+                        install_info = { url = "https://github.com/anomalyco/tree-sitter-blood" },
+                    }
+                end,
+            })
             if vim.fn.executable("tree-sitter") ~= 1 then
                 return
             end
