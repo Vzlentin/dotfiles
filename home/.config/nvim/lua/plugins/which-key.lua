@@ -14,6 +14,7 @@ return {
                 { "<leader>r", group = "Refactor" },
                 { "<leader>s", group = "Search / Symbols" },
                 { "<leader>t", group = "Toggle / TypeScript" },
+                { "<leader>x", group = "Debug" },
             },
         },
     },

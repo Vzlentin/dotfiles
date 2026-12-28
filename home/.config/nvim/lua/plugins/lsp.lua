@@ -53,6 +53,7 @@ return {
                 "stylua",
                 "shfmt",
                 "shellcheck",
+                "codelldb",
             }
             -- Prefer system ruff (uv) and rust-analyzer (rustup) when already installed.
             if vim.fn.executable("ruff") ~= 1 then
