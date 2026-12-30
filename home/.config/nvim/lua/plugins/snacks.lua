@@ -1,22 +1,60 @@
+local function focus_editor(picker)
+    local cur_tab = vim.api.nvim_get_current_tabpage()
+    local main = picker.main
+    if main and vim.api.nvim_win_is_valid(main) and vim.api.nvim_win_get_tabpage(main) == cur_tab then
+        vim.api.nvim_set_current_win(main)
+        return
+    end
+    local fallback = require("config.tabline").tab_main_win(cur_tab)
+    if fallback and vim.api.nvim_win_is_valid(fallback) then
+        vim.api.nvim_set_current_win(fallback)
+    end
+end
+
 local function focus_explorer()
     local picker = Snacks.picker.get({ source = "explorer" })[1]
     if not picker then
         Snacks.explorer()
-        return
-    end
-    if picker:is_focused() then
-        local cur_tab = vim.api.nvim_get_current_tabpage()
-        local main = picker.main
-        if main and vim.api.nvim_win_is_valid(main) and vim.api.nvim_win_get_tabpage(main) == cur_tab then
-            vim.api.nvim_set_current_win(main)
-            return
-        end
-        local fallback = require("config.tabline").tab_main_win(cur_tab)
-        if fallback and vim.api.nvim_win_is_valid(fallback) then
-            vim.api.nvim_set_current_win(fallback)
-        end
+    elseif picker:is_focused() then
+        focus_editor(picker)
     else
         picker:focus()
+    end
+end
+
+-- Moves the tree cursor to the clicked item. Returns nil if there is no item under the mouse.
+local function clicked_item(picker)
+    local mouse = vim.fn.getmousepos()
+    -- A drag that starts in the tree can end in another window.
+    if mouse.winid ~= picker.list.win.win then
+        return
+    end
+    if vim.fn.mode():find("^[vV]") then
+        -- A drag over more than one line selects files.
+        if vim.fn.line("v") ~= mouse.line then
+            return
+        end
+        vim.cmd("normal! \27")
+    end
+    local idx = picker.list:row2idx(mouse.line)
+    local item = picker.list:get(idx)
+    if item then
+        picker.list:move(idx, true)
+    end
+    return item
+end
+
+local function open_clicked(picker)
+    if clicked_item(picker) then
+        picker:action("confirm")
+    end
+end
+
+-- The first click already opened the item. A second toggle would close the folder again.
+local function open_double_clicked(picker)
+    local item = clicked_item(picker)
+    if item and not item.dir then
+        picker:action("confirm")
     end
 end
 
@@ -59,16 +97,31 @@ return {
             picker = {
                 enabled = true,
                 sources = {
+                    files = { hidden = true },
+                    grep = { hidden = true },
+                    diagnostics = { layout = { preset = "ivy" } },
                     explorer = {
                         hidden = true,
                         actions = {
+                            focus_editor = focus_editor,
+                            open_clicked = open_clicked,
+                            open_double_clicked = open_double_clicked,
                             tab_with_explorer = open_tab_with_explorer,
                             yank_relative = yank_relative_paths,
                         },
                         win = {
+                            input = {
+                                keys = {
+                                    ["<Esc>"] = { { "explorer_update", "focus_list" }, mode = { "n", "i" }, desc = "Clear filter" },
+                                },
+                            },
                             list = {
                                 keys = {
                                     ["<Space>"] = "confirm",
+                                    ["<Esc>"] = { "focus_editor", desc = "Focus editor" },
+                                    ["<LeftRelease>"] = { "open_clicked", mode = { "n", "x" } },
+                                    ["<2-LeftMouse>"] = function() end,
+                                    ["<2-LeftRelease>"] = { "open_double_clicked", mode = { "n", "x" } },
                                     ["t"] = { "tab_with_explorer", desc = "Open in new tab" },
                                     ["v"] = { "edit_vsplit", desc = "Open in vertical split" },
                                     ["-"] = { "edit_split", desc = "Open in horizontal split" },
@@ -123,6 +176,8 @@ return {
             { "<D-b>", function() Snacks.explorer() end, desc = "Toggle file tree" },
             { "<leader><space>", function() Snacks.picker.files() end, desc = "Find files" },
             { "<leader>/", function() Snacks.picker.grep() end, desc = "Search text" },
+            { "<D-S-f>", function() Snacks.picker.grep() end, desc = "Search text" },
+            { "<leader>ld", function() Snacks.picker.diagnostics() end, desc = "Problems" },
             { "<leader>,", function() Snacks.picker.buffers() end, desc = "Buffers" },
             { "<leader>:", function() Snacks.picker.command_history() end, desc = "Command history" },
             { "<leader>w", function() require("config.tabline").close_window_or_tab() end, desc = "Close split or tab" },

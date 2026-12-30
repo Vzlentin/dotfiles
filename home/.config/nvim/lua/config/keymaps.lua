@@ -23,6 +23,10 @@ vim.keymap.set("i", "<C-u>", "<C-g>u<C-u>")
 vim.keymap.set("i", "<D-BS>", "<C-g>u<C-u>")
 vim.keymap.set("c", "<D-BS>", "<C-u>")
 
+-- Keep the cursor in the middle when moving by half a page.
+vim.keymap.set({ "n", "x" }, "<C-d>", "<C-d>zz")
+vim.keymap.set({ "n", "x" }, "<C-u>", "<C-u>zz")
+
 -- Keep visual selection when indenting.
 vim.keymap.set("x", "<", "<gv", { desc = "Indent left" })
 vim.keymap.set("x", ">", ">gv", { desc = "Indent right" })
@@ -45,7 +49,6 @@ vim.keymap.set("n", "[e", jump_diagnostic(-1, vim.diagnostic.severity.ERROR), { 
 vim.keymap.set("n", "<leader>d", function()
     vim.diagnostic.open_float({ border = "rounded", source = true })
 end, { desc = "Line diagnostics" })
-vim.keymap.set("n", "<leader>ld", vim.diagnostic.setqflist, { desc = "Diagnostics to quickfix" })
 
 vim.keymap.set("n", "<leader>cd", function()
     local line = vim.api.nvim_win_get_cursor(0)[1] - 1
