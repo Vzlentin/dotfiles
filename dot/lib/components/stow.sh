@@ -8,6 +8,7 @@ STOW_SHARED_DIRECTORIES=(
     .config/fish
     .config/fish/conf.d
     .config/herdr
+    .config/hunk
     .local
     .local/bin
     .agents
