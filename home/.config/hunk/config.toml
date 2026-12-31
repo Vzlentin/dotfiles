@@ -1,1 +1,2 @@
 theme = "terminal"
+wrap_lines = true
