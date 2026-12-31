@@ -21,6 +21,12 @@ end
 if test -d "$HOME/.blood/bin"
     fish_add_path --global --path "$HOME/.blood/bin"
 end
+if test -d "$HOME/.opencode/bin"
+    fish_add_path --global --path "$HOME/.opencode/bin"
+end
+if test -d "$HOME/.hunk/bin"
+    fish_add_path --global --path "$HOME/.hunk/bin"
+end
 
 # Pi's managed launcher; moved before ~/.local/bin below so ~/.local/bin wins
 # while the launcher still comes ahead of the npm folder.
