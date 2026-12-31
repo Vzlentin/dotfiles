@@ -33,17 +33,28 @@ vim.o.confirm = true
 -- Terminal and display
 vim.o.shell = "/bin/sh"
 vim.o.mouse = "a"
--- Yanks go through the terminal (OSC 52) to the clipboard of the device in use.
--- Pastes from outside come in with Cmd+V, so p reads the unnamed register.
+-- Yanks go through the terminal (OSC 52) to the clipboard of the device in use, such as an iPad on a Mac session.
+-- Terminals do not give the clipboard back, so p needs another source: the Mac clipboard, or the last copy on a server.
 local ok_osc52, osc52 = pcall(require, "vim.ui.clipboard.osc52")
 if ok_osc52 then
-    local function paste_unnamed()
-        return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") }
+    local is_mac = vim.fn.has("mac") == 1
+    local send = osc52.copy("+")
+    local last_copy = { {}, "v" }
+    local function copy(lines, regtype)
+        last_copy = { lines, regtype }
+        send(lines)
+        if is_mac then
+            vim.fn.system({ "env", "-u", "LC_ALL", "LC_CTYPE=UTF-8", "pbcopy" }, lines)
+        end
     end
+    local function paste_last_copy()
+        return last_copy
+    end
+    local paste = is_mac and { "env", "-u", "LC_ALL", "LC_CTYPE=UTF-8", "pbpaste" } or paste_last_copy
     vim.g.clipboard = {
         name = "OSC 52",
-        copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
-        paste = { ["+"] = paste_unnamed, ["*"] = paste_unnamed },
+        copy = { ["+"] = copy, ["*"] = copy },
+        paste = { ["+"] = paste, ["*"] = paste },
     }
     vim.o.clipboard = "unnamedplus"
 end
