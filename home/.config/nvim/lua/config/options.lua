@@ -27,6 +27,8 @@ vim.o.updatetime = 250
 vim.opt.fillchars = { eob = " " }
 
 -- Persistence and safety
+-- Sessions skip windows without a file, such as the file tree.
+vim.opt.sessionoptions:remove("blank")
 vim.o.undofile = true
 vim.o.confirm = true
 
