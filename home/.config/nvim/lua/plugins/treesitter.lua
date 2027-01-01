@@ -81,11 +81,15 @@ return {
             vim.keymap.set({ "x", "o" }, "ic", textobject("@class.inner"), { desc = "Inner class" })
             vim.keymap.set({ "x", "o" }, "aa", textobject("@parameter.outer"), { desc = "Outer parameter" })
             vim.keymap.set({ "x", "o" }, "ia", textobject("@parameter.inner"), { desc = "Inner parameter" })
+            vim.keymap.set({ "x", "o" }, "ao", textobject("@block.outer"), { desc = "Outer block" })
+            vim.keymap.set({ "x", "o" }, "io", textobject("@block.inner"), { desc = "Inner block" })
 
             vim.keymap.set({ "n", "x", "o" }, "]m", move("goto_next_start", "@function.outer"), { desc = "Next function" })
             vim.keymap.set({ "n", "x", "o" }, "[m", move("goto_previous_start", "@function.outer"), { desc = "Previous function" })
             vim.keymap.set({ "n", "x", "o" }, "]M", move("goto_next_end", "@function.outer"), { desc = "Next function end" })
             vim.keymap.set({ "n", "x", "o" }, "[M", move("goto_previous_end", "@function.outer"), { desc = "Previous function end" })
+            vim.keymap.set({ "n", "x", "o" }, "]o", move("goto_next_start", "@block.inner"), { desc = "Next block" })
+            vim.keymap.set({ "n", "x", "o" }, "[o", move("goto_previous_start", "@block.inner"), { desc = "Previous block" })
         end,
     },
 }
