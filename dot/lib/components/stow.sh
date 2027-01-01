@@ -14,6 +14,7 @@ STOW_SHARED_DIRECTORIES=(
     .agents
     .agents/skills
     .claude
+    .gemini/config
     .pi
     .pi/agent
     .pi/agent/extensions
